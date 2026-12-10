@@ -1,17 +1,16 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { initialUsers, initialAdmins, initialSuperAdmins } from "../data/initialData";
+import { initialUsers, initialAdmins } from "../data/initialData";
 import { registerOrUpdateCustomer } from "../data/customers";
 
 export const AuthContext = createContext({
     currentUser: null,
     currentView: "home",
-    login: () => {},
-    logout: () => {},
-    setCurrentView: () => {},
-    signupUser: () => {},
+    login: () => { },
+    logout: () => { },
+    setCurrentView: () => { },
+    signupUser: () => { },
     users: [],
-    admins: [],
-    superAdmins: []
+    admins: []
 });
 
 export function AuthProvider({ children }) {
@@ -24,11 +23,6 @@ export function AuthProvider({ children }) {
     const [admins, setAdmins] = useState(() => {
         const saved = localStorage.getItem("tropicsip_admins");
         return saved ? JSON.parse(saved) : initialAdmins;
-    });
-
-    const [superAdmins, setSuperAdmins] = useState(() => {
-        const saved = localStorage.getItem("tropicsip_superadmins");
-        return saved ? JSON.parse(saved) : initialSuperAdmins;
     });
 
     // 2. Current Session State
@@ -48,13 +42,13 @@ export function AuthProvider({ children }) {
         return null;
     });
 
-    // 3. Current Active View ('home' | 'admin' | 'superadmin')
+    // 3. Current Active View ('home' | 'admin')
     const [currentView, setCurrentView] = useState(() => {
         const saved = localStorage.getItem("tropicsip_auth_user");
         if (saved) {
             try {
                 const parsed = JSON.parse(saved);
-                if (parsed.role === "admin" || parsed.role === "superadmin") {
+                if (parsed.role === "admin") {
                     return "admin";
                 }
             } catch (e) {
@@ -73,10 +67,6 @@ export function AuthProvider({ children }) {
         localStorage.setItem("tropicsip_admins", JSON.stringify(admins));
     }, [admins]);
 
-    useEffect(() => {
-        localStorage.setItem("tropicsip_superadmins", JSON.stringify(superAdmins));
-    }, [superAdmins]);
-
     // Login function
     const login = (identifier, password) => {
         const cleanId = (identifier || "").trim().toLowerCase();
@@ -87,7 +77,7 @@ export function AuthProvider({ children }) {
         }
 
         // Combine all temporary database records
-        const allAccounts = [...superAdmins, ...admins, ...users];
+        const allAccounts = [...admins, ...users];
 
         const match = allAccounts.find(account => {
             const matchesIdentifier =
@@ -106,7 +96,7 @@ export function AuthProvider({ children }) {
             }
 
             // Role-based view redirection
-            if (match.role === "admin" || match.role === "superadmin") {
+            if (match.role === "admin") {
                 setCurrentView("admin");
             } else {
                 setCurrentView("home");
@@ -134,10 +124,10 @@ export function AuthProvider({ children }) {
         const cleanEmail = (email || "").trim().toLowerCase();
 
         // Check if username or email already exists
-        const allAccounts = [...superAdmins, ...admins, ...users];
+        const allAccounts = [...admins, ...users];
         const exists = allAccounts.some(
             acc => acc.username?.toLowerCase() === cleanUsername.toLowerCase() ||
-                   acc.email?.toLowerCase() === cleanEmail
+                acc.email?.toLowerCase() === cleanEmail
         );
 
         if (exists) {
@@ -156,7 +146,7 @@ export function AuthProvider({ children }) {
         setUsers(prev => [...prev, newUser]);
         setCurrentUser(newUser);
         localStorage.setItem("tropicsip_auth_user", JSON.stringify(newUser));
-        
+
         // Sync with customers data
         registerOrUpdateCustomer(newUser);
 
@@ -175,8 +165,7 @@ export function AuthProvider({ children }) {
                 logout,
                 signupUser,
                 users,
-                admins,
-                superAdmins
+                admins
             }}
         >
             {children}

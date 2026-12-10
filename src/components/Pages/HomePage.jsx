@@ -12,7 +12,7 @@ import { useAuth } from "../../context/AuthContext";
 
 export default function HomePage() {
     const { currentUser } = useAuth();
-    const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+    const isAdmin = currentUser?.role === "admin";
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const openModal = () => setIsModalOpen(true);
@@ -31,7 +31,7 @@ export default function HomePage() {
         alert(`🛒 Added ${quantity} cartons of "${product.name}" to wholesale order request!`);
     };
 
-   return (
+    return (
         <div>
             {isModalOpen ? (
                 /* 1. If Login is open, ONLY render the Login component (full screen) */

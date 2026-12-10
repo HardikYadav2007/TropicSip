@@ -12,7 +12,7 @@ export const CartContext = createContext({
 export function CartProvider({children}){
     const [cart,setCart] = useState([]);
     const { currentUser } = useAuth();
-    const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+    const isAdmin = currentUser?.role === "admin";
 
     // Clear cart if admin logs in or is active
     useEffect(() => {

@@ -4,6 +4,7 @@ import { CartProvider } from "./components/common/CartContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import HomePage from "./components/Pages/HomePage";
 import AdminPage from "./components/Pages/AdminPage";
+import { DataProvider } from "./context/DataContext";
 
 // Admin Subviews
 import DashboardView from "./components/admin/views/DashboardView";
@@ -20,7 +21,7 @@ import SettingsView from "./components/admin/views/SettingsView";
 // Route Guard for Admin Portal
 function ProtectedAdminRoute({ children }) {
   const { currentUser } = useAuth();
-  const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+  const isAdmin = currentUser?.role === "admin";
 
   if (!isAdmin) {
     return <Navigate to="/" replace />;
@@ -68,9 +69,11 @@ function App() {
     <BrowserRouter>
       <ThemeProvider>
         <AuthProvider>
-          <CartProvider>
-            <AppRoutes />
-          </CartProvider>
+          <DataProvider>
+            <CartProvider>
+              <AppRoutes />
+            </CartProvider>
+          </DataProvider>
         </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>

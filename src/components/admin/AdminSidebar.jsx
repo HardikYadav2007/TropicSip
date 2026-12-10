@@ -97,7 +97,7 @@ export default function AdminSidebar({ isOpen, onClose }) {
                         </span>
                         <span className="drawer-user-badge">
                             <ShieldCheck size={11} />
-                            {currentUser?.role === "superadmin" ? "Super Admin" : "Admin"}
+                            Admin
                         </span>
                     </div>
                 </div>

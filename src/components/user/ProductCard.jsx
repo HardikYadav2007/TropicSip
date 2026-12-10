@@ -6,7 +6,7 @@ import './ProductCard.css';
 export default function ProductCard({ product, onAddToCart }) {
     const { addToCart, cart } = useContext(CartContext);
     const { currentUser } = useAuth();
-    const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+    const isAdmin = currentUser?.role === "admin";
 
     const existingCartItem = cart.find((item) => item.id === product.id);
 
@@ -29,8 +29,8 @@ export default function ProductCard({ product, onAddToCart }) {
     const handleAddToCart = () => {
         if (isAdmin) return;
         if (addToCart) {
-            const finalProduct = { 
-                ...product, 
+            const finalProduct = {
+                ...product,
                 price: product.pricePerCarton, // Maps your product price to 'price'
                 quantity: cartonQty            // Maps your 'cartonQty' to 'quantity'
             };

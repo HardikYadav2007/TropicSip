@@ -1,0 +1,317 @@
+{
+  "products": [
+    {
+      "id": "prod_1",
+      "name": "Sunburst Orange Juice",
+      "flavor": "Valencia Citrus",
+      "category": "Citrus",
+      "pricePerCarton": 1200,
+      "unitsPerCarton": 24,
+      "stockCartons": 120,
+      "minOrderQty": 2,
+      "description": "100% cold-pressed Valencia orange juice with natural pulp. Rich in Vitamin C and antioxidant goodness.",
+      "imageKey": "orange",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FFF3E0, #FFE0B2)"
+    },
+    {
+      "id": "prod_2",
+      "name": "Wild Strawberry Glow",
+      "flavor": "Sweet Berry",
+      "category": "Berry",
+      "pricePerCarton": 1450,
+      "unitsPerCarton": 24,
+      "stockCartons": 85,
+      "minOrderQty": 2,
+      "description": "Vibrant wild strawberry nectar blended with fresh botanical extracts. Sweet, tangy, and refreshing.",
+      "imageKey": "strawberry",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FFEBEE, #FFCDD2)"
+    },
+    {
+      "id": "prod_3",
+      "name": "Kiwi Lime Elixir",
+      "flavor": "Zesty Green",
+      "category": "Tropical",
+      "pricePerCarton": 1350,
+      "unitsPerCarton": 24,
+      "stockCartons": 15,
+      "minOrderQty": 3,
+      "description": "Raw green kiwi puree infused with fresh lime zest. Packed with immunity-boosting nutrients.",
+      "imageKey": "kiwi",
+      "isPopular": false,
+      "bgGradient": "linear-gradient(135deg, #F1F8E9, #DCEDC8)"
+    },
+    {
+      "id": "prod_4",
+      "name": "Velvet Plum Nectar",
+      "flavor": "Rich Dark Plum",
+      "category": "Organic",
+      "pricePerCarton": 1500,
+      "unitsPerCarton": 24,
+      "stockCartons": 60,
+      "minOrderQty": 2,
+      "description": "Deep, rich dark plum juice crafted from orchard-ripe black plums. Rich in fibers and iron.",
+      "imageKey": "plum",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #F3E5F5, #E1BEE7)"
+    },
+    {
+      "id": "prod_5",
+      "name": "Tropical Mango Bliss",
+      "flavor": "Alphonso Mango",
+      "category": "Tropical",
+      "pricePerCarton": 1250,
+      "unitsPerCarton": 24,
+      "stockCartons": 140,
+      "minOrderQty": 2,
+      "description": "Luxurious Alphonso mango nectar. Smooth, velvety sweetness straight from sun-kissed groves.",
+      "imageKey": "mango",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FFF8E1, #FFECB3)"
+    },
+    {
+      "id": "prod_6",
+      "name": "Cold-Pressed Passion Fruit",
+      "flavor": "Exotic Tang",
+      "category": "Tropical",
+      "pricePerCarton": 1600,
+      "unitsPerCarton": 24,
+      "stockCartons": 40,
+      "minOrderQty": 3,
+      "description": "Pure passion fruit nectar with a tart, aromatic punch. Ideal for premium cafes and juice bars.",
+      "imageKey": "passion",
+      "isPopular": false,
+      "bgGradient": "linear-gradient(135deg, #FFFDE7, #FFF59D)"
+    },
+    {
+      "id": "prod_7",
+      "name": "Pink Guava Nectar",
+      "flavor": "Ripe Tropical Pink Guava",
+      "category": "Tropical",
+      "pricePerCarton": 1300,
+      "unitsPerCarton": 24,
+      "stockCartons": 75,
+      "minOrderQty": 2,
+      "description": "Velvety sweet cold-pressed pink guava with natural pectin, rich in dietary fiber and vitamin C.",
+      "imageKey": "guava",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FCE4EC, #F8BBD0)"
+    },
+    {
+      "id": "prod_8",
+      "name": "Royal Pomegranate Ruby",
+      "flavor": "Pure Mountain Ruby",
+      "category": "Organic",
+      "pricePerCarton": 1650,
+      "unitsPerCarton": 24,
+      "stockCartons": 55,
+      "minOrderQty": 2,
+      "description": "100% pure aril extract from deep red Bhagwa pomegranates. Loaded with heart-healthy polyphenols.",
+      "imageKey": "pomegranate",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FFEBEE, #FFCDD2)"
+    },
+    {
+      "id": "prod_9",
+      "name": "Crisp Himalayan Apple",
+      "flavor": "Golden Orchard Crisp",
+      "category": "Organic",
+      "pricePerCarton": 1400,
+      "unitsPerCarton": 24,
+      "stockCartons": 90,
+      "minOrderQty": 2,
+      "description": "Unfiltered crisp apple nectar from high-altitude Kinnaur & Shimla orchards. Naturally crisp and sweet.",
+      "imageKey": "apple",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #FFFDE7, #FFF9C4)"
+    },
+    {
+      "id": "prod_10",
+      "name": "Golden Pineapple Zing",
+      "flavor": "Queen Pineapple Crisp",
+      "category": "Tropical",
+      "pricePerCarton": 1250,
+      "unitsPerCarton": 24,
+      "stockCartons": 110,
+      "minOrderQty": 2,
+      "description": "Sweet and tangy Queen pineapple juice with crushed mint undertones. Pure tropical sunshine.",
+      "imageKey": "pineapple",
+      "isPopular": false,
+      "bgGradient": "linear-gradient(135deg, #FFF8E1, #FFECB3)"
+    },
+    {
+      "id": "prod_11",
+      "name": "Wild Blueberry & Berry",
+      "flavor": "Forest Berry Medley",
+      "category": "Berry",
+      "pricePerCarton": 1750,
+      "unitsPerCarton": 24,
+      "stockCartons": 35,
+      "minOrderQty": 3,
+      "description": "Deep violet antioxidant powerhouse crafted from hand-picked wild blueberries and tart mountain blackberries.",
+      "imageKey": "blueberry",
+      "isPopular": false,
+      "bgGradient": "linear-gradient(135deg, #EDE7F6, #D1C4E9)"
+    },
+    {
+      "id": "prod_12",
+      "name": "Zesty Lemon Mint Cooler",
+      "flavor": "Sparkling Citrus Breeze",
+      "category": "Citrus",
+      "pricePerCarton": 1100,
+      "unitsPerCarton": 24,
+      "stockCartons": 130,
+      "minOrderQty": 2,
+      "description": "Invigorating blend of Kagzi lemon, Persian lime, and freshly crushed garden spearmint leaves.",
+      "imageKey": "lemonMint",
+      "isPopular": true,
+      "bgGradient": "linear-gradient(135deg, #F9FBE7, #F0F4C3)"
+    }
+  ],
+  "orders": [
+    {
+      "id": "TS-1001",
+      "orderId": "TS-1001",
+      "date": "2026-12-08T10:30:00.000Z",
+      "status": "Delivered",
+      "paymentStatus": "Paid",
+      "paymentMethod": "Wholesale Net-30 / Credit Terms",
+      "address": "Shop 12, APMC Fruit Market, Sector 19, Vashi, Navi Mumbai",
+      "customerUsername": "customer",
+      "customerName": "Rahul Sharma",
+      "customerEmail": "customer@tropicsip.com",
+      "customerPhone": "+91 98765 43210",
+      "totalAmount": 7450,
+      "totalCartons": 6,
+      "items": [
+        {
+          "id": "prod_1",
+          "name": "Sunburst Orange Juice",
+          "pricePerCarton": 1200,
+          "price": 1200,
+          "quantity": 4,
+          "qty": 4
+        },
+        {
+          "id": "prod_5",
+          "name": "Tropical Mango Bliss",
+          "pricePerCarton": 1250,
+          "price": 1250,
+          "quantity": 2,
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "TS-1002",
+      "orderId": "TS-1002",
+      "date": "2026-12-10T15:15:00.000Z",
+      "status": "Processing",
+      "paymentStatus": "Pending Net-30",
+      "paymentMethod": "Wholesale Net-30 / Credit Terms",
+      "address": "74 Brigade Road, Near Metro Station, Bangalore",
+      "customerUsername": "priyanair",
+      "customerName": "Priya Nair",
+      "customerEmail": "priya@greenorganic.in",
+      "customerPhone": "+91 98234 56789",
+      "totalAmount": 7550,
+      "totalCartons": 5,
+      "items": [
+        {
+          "id": "prod_8",
+          "name": "Royal Pomegranate Ruby",
+          "pricePerCarton": 1650,
+          "price": 1650,
+          "quantity": 3,
+          "qty": 3
+        },
+        {
+          "id": "prod_9",
+          "name": "Crisp Himalayan Apple",
+          "pricePerCarton": 1400,
+          "price": 1400,
+          "quantity": 2,
+          "qty": 2
+        }
+      ]
+    }
+  ],
+  "customers": [
+    {
+      "id": "cust_1",
+      "name": "Rahul Sharma",
+      "username": "customer",
+      "email": "customer@tropicsip.com",
+      "phone": "+91 98765 43210",
+      "company": "FreshMart Retail & Grocers",
+      "address": "Shop 12, APMC Fruit Market, Sector 19, Vashi, Navi Mumbai",
+      "addresses": [
+        "Shop 12, APMC Fruit Market, Sector 19, Vashi, Navi Mumbai"
+      ],
+      "city": "Navi Mumbai",
+      "state": "Maharashtra",
+      "pincode": "400703",
+      "joinDate": "15/10/2026",
+      "role": "user"
+    },
+    {
+      "id": "cust_2",
+      "name": "Priya Nair",
+      "username": "priyanair",
+      "email": "priya@greenorganic.in",
+      "phone": "+91 98234 56789",
+      "company": "Green Leaf Organics",
+      "address": "74 Brigade Road, Near Metro Station, Bangalore",
+      "addresses": [
+        "74 Brigade Road, Near Metro Station, Bangalore"
+      ],
+      "city": "Bangalore",
+      "state": "Karnataka",
+      "pincode": "560025",
+      "joinDate": "22/10/2026",
+      "role": "user"
+    }
+  ],
+  "farmerApplications": [
+    {
+      "id": "SUB-1729864200000",
+      "contractNumber": "TS-729401",
+      "submittedAt": "2026-10-18T10:30:00.000Z",
+      "farmerName": "Rahul Sharma",
+      "email": "customer@tropicsip.com",
+      "phone": "+91 98765 43210",
+      "address": "Plot 45, Orange Orchard Valley, Kalmeshwar Road",
+      "city": "Nagpur",
+      "state": "Maharashtra",
+      "pincode": "440001",
+      "country": "India",
+      "quantity": 1200,
+      "fruits": [
+        "Oranges"
+      ],
+      "status": "Approved",
+      "adminNotes": "Farm audit completed. Quality grade: A+. Doorstep pickup transport scheduled for Friday."
+    },
+    {
+      "id": "SUB-1729869900000",
+      "contractNumber": "TS-382910",
+      "submittedAt": "2026-10-23T14:20:00.000Z",
+      "farmerName": "Priya Nair",
+      "email": "priya@greenorganic.in",
+      "phone": "+91 98234 56789",
+      "address": "Farmhouse #12, Nilgiri Hills Agro Valley",
+      "city": "Ooty",
+      "state": "Tamil Nadu",
+      "pincode": "643001",
+      "country": "India",
+      "quantity": 850,
+      "fruits": [
+        "Apples",
+        "Pomegranate"
+      ],
+      "status": "Under Inspection",
+      "adminNotes": "Agronomist assigned for soil & fruit Brix testing. Awaiting laboratory report."
+    }
+  ]
+}

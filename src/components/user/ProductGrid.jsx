@@ -1,31 +1,36 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import ProductCard from './ProductCard';
-import { initialProducts } from '../../data/initialData';
+import { useData } from '../../context/DataContext';
 import './ProductGrid.css';
 
-export default function ProductGrid({ products = initialProducts, onAddToCart }) {
+export default function ProductGrid({ products: productsProp, onAddToCart }) {
+    const { products: apiProducts, loading, error, refreshData } = useData();
+    const products = productsProp ?? apiProducts;
+
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [searchQuery, setSearchQuery] = useState('');
 
     const categories = ['All', 'Citrus', 'Tropical', 'Berry', 'Organic', '🔥 Bestsellers'];
 
     // Filter
-    const filteredProducts = products.filter(product => {
-        // Category
-        let matchesCategory = true;
-        if (selectedCategory === '🔥 Bestsellers') {
-            matchesCategory = product.isPopular;
-        } else if (selectedCategory !== 'All') {
-            matchesCategory = product.category === selectedCategory;
-        }
+    const filteredProducts = useMemo(() => {
+        return products.filter(product => {
+            let matchesCategory = true;
+            if (selectedCategory === '🔥 Bestsellers') {
+                matchesCategory = product.isPopular;
+            } else if (selectedCategory !== 'All') {
+                matchesCategory = product.category === selectedCategory;
+            }
 
-        // Search
-        const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            product.flavor.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            product.description.toLowerCase().includes(searchQuery.toLowerCase());
+            const q = searchQuery.toLowerCase();
+            const matchesSearch =
+                (product.name || '').toLowerCase().includes(q) ||
+                (product.flavor || '').toLowerCase().includes(q) ||
+                (product.description || '').toLowerCase().includes(q);
 
-        return matchesCategory && matchesSearch;
-    });
+            return matchesCategory && matchesSearch;
+        });
+    }, [products, selectedCategory, searchQuery]);
 
     return (
         <section className="product-grid-section" id="products">
@@ -76,7 +81,22 @@ export default function ProductGrid({ products = initialProducts, onAddToCart })
                 <span>Every Carton Contains <strong>24</strong> Bottles</span>
             </div>
 
-            {filteredProducts.length > 0 ? (
+            {loading ? (
+                <div className="empty-state glass-card">
+                    <div className="empty-icon">⏳</div>
+                    <h3>Loading Wholesale Catalog...</h3>
+                    <p>Fetching fresh juice inventory from TropicSip server.</p>
+                </div>
+            ) : error ? (
+                <div className="empty-state glass-card">
+                    <div className="empty-icon">⚠️</div>
+                    <h3>Could Not Load Products</h3>
+                    <p>{error}</p>
+                    <button type="button" className="btn btn-primary" onClick={refreshData}>
+                        Retry Connection
+                    </button>
+                </div>
+            ) : filteredProducts.length > 0 ? (
                 <div className="grid-layout">
                     {filteredProducts.map(item => (
                         <ProductCard

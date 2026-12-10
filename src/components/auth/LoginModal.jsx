@@ -33,7 +33,7 @@ export default function Login({ closeModal }) {
 
         const res = login(username, password);
         if (res.success) {
-            if (res.user?.role === "admin" || res.user?.role === "superadmin") {
+            if (res.user?.role === "admin") {
                 navigate("/admin");
             }
             if (closeModal) closeModal();
@@ -81,7 +81,7 @@ export default function Login({ closeModal }) {
                     ← Back to Home
                 </button>
             )}
-            
+
             {view === "Login" ? (
                 <>
                     <div id="message">
@@ -99,9 +99,9 @@ export default function Login({ closeModal }) {
                         <form onSubmit={handleLoginSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px', width: '100%' }}>
                             <div id="username">
                                 <p>Username or Email</p>
-                                <input 
-                                    type="text" 
-                                    placeholder="Enter 'admin' or username" 
+                                <input
+                                    type="text"
+                                    placeholder="Enter 'admin' or username"
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
                                     autoFocus
@@ -109,9 +109,9 @@ export default function Login({ closeModal }) {
                             </div>
                             <div id="password">
                                 <p>Password</p>
-                                <input 
-                                    type="password" 
-                                    placeholder="Enter your Password" 
+                                <input
+                                    type="password"
+                                    placeholder="Enter your Password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
@@ -142,45 +142,45 @@ export default function Login({ closeModal }) {
                         <form onSubmit={handleSignupSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '15px', width: '100%' }}>
                             <div id="username">
                                 <p>Full Name</p>
-                                <input 
-                                    type="text" 
-                                    placeholder="Enter your name" 
+                                <input
+                                    type="text"
+                                    placeholder="Enter your name"
                                     value={signupData.name}
                                     onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
                                 />
                             </div>
                             <div id="username">
                                 <p>Username</p>
-                                <input 
-                                    type="text" 
-                                    placeholder="Choose a username" 
+                                <input
+                                    type="text"
+                                    placeholder="Choose a username"
                                     value={signupData.username}
                                     onChange={(e) => setSignupData({ ...signupData, username: e.target.value })}
                                 />
                             </div>
                             <div id='email'>
                                 <p>Email</p>
-                                <input 
-                                    type="email" 
-                                    placeholder="Enter your email" 
+                                <input
+                                    type="email"
+                                    placeholder="Enter your email"
                                     value={signupData.email}
                                     onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
                                 />
                             </div>
                             <div id="password">
                                 <p>Password</p>
-                                <input 
-                                    type="password" 
-                                    placeholder="Enter your Password" 
+                                <input
+                                    type="password"
+                                    placeholder="Enter your Password"
                                     value={signupData.password}
                                     onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
                                 />
                             </div>
                             <div id="confirmPassword">
                                 <p>Confirm Password</p>
-                                <input 
-                                    type="password" 
-                                    placeholder="Confirm your Password" 
+                                <input
+                                    type="password"
+                                    placeholder="Confirm your Password"
                                     value={signupData.confirmPassword}
                                     onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
                                 />

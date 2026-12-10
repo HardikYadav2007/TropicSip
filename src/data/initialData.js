@@ -226,23 +226,9 @@ export const initialAdmins = [
     }
 ];
 
-// 3. Super Admin Accounts
-export const initialSuperAdmins = [
-    {
-        id: "super_1",
-        name: "Super Administrator",
-        username: "superadmin",
-        email: "superadmin@tropicsip.com",
-        password: "super123",
-        role: "superadmin",
-        department: "Executive & Admin Controls",
-        isSystem: true
-    }
-];
-
 // Helper to get all accounts combined for authentication lookup
 export const getAllAccounts = () => {
-    return [...initialSuperAdmins, ...initialAdmins, ...initialUsers];
+    return [...initialAdmins, ...initialUsers];
 };
 
 // Authentication helper
@@ -257,4 +243,4 @@ export const authenticateAccount = (identifier, password) => {
     ) || null;
 };
 
-
+

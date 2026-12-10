@@ -14,7 +14,7 @@ function Navbar({ openModal, openCart }) {
 
     const isInsideAdmin = location.pathname.startsWith("/admin") || currentView === "admin";
     const links = ["Home", "Products", "About", "Contact"];
-    const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+    const isAdmin = currentUser?.role === "admin";
 
     const handleLogout = () => {
         logout();
@@ -25,8 +25,8 @@ function Navbar({ openModal, openCart }) {
     return (
         <nav className="NavBar">
             <h1 className="siteLogo">
-                <a 
-                    href={isInsideAdmin ? "#" : "#home"} 
+                <a
+                    href={isInsideAdmin ? "#" : "#home"}
                     onClick={(e) => {
                         if (isInsideAdmin) {
                             e.preventDefault();
@@ -44,8 +44,8 @@ function Navbar({ openModal, openCart }) {
                 <ul style={{ display: "flex", gap: "1rem", alignItems: "center", listStyle: "none" }}>
                     {links.map((link, index) => (
                         <li key={index}>
-                            <a 
-                                href={`#${link.toLowerCase()}`} 
+                            <a
+                                href={`#${link.toLowerCase()}`}
                                 className="link"
                             >
                                 {link}
@@ -57,8 +57,8 @@ function Navbar({ openModal, openCart }) {
 
             <div style={{ display: "flex", gap: "0.85rem", alignItems: "center" }}>
                 {/* Dark/Light Mode Theme Toggle Button */}
-                <button 
-                    className="btn-theme-toggle" 
+                <button
+                    className="btn-theme-toggle"
                     onClick={toggleTheme}
                     title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
                     aria-label="Toggle theme"
@@ -72,8 +72,8 @@ function Navbar({ openModal, openCart }) {
 
                 {/* Cart Icon - NOT visible to admin or inside admin portal */}
                 {!isAdmin && !isInsideAdmin && (
-                    <a 
-                        href="#" 
+                    <a
+                        href="#"
                         onClick={(e) => {
                             e.preventDefault();
                             if (openCart) openCart();
@@ -95,16 +95,16 @@ function Navbar({ openModal, openCart }) {
                 {currentUser ? (
                     <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
                         {/* Admin Role Controls */}
-                        {currentUser.role === "admin" || currentUser.role === "superadmin" ? (
+                        {currentUser.role === "admin" ? (
                             <>
                                 <span className="nav-admin-badge" title={`Logged in as ${currentUser.name}`}>
                                     <ShieldCheck size={14} />
-                                    {currentUser.role === "superadmin" ? "Super Admin" : "Admin"}
+                                    Admin
                                 </span>
 
                                 {isInsideAdmin ? (
-                                    <button 
-                                        className="btn-nav-switch" 
+                                    <button
+                                        className="btn-nav-switch"
                                         onClick={() => {
                                             setCurrentView("home");
                                             navigate("/");
@@ -115,8 +115,8 @@ function Navbar({ openModal, openCart }) {
                                         <span>Store View</span>
                                     </button>
                                 ) : (
-                                    <button 
-                                        className="btn-nav-switch btn-nav-admin" 
+                                    <button
+                                        className="btn-nav-switch btn-nav-admin"
                                         onClick={() => {
                                             setCurrentView("admin");
                                             navigate("/admin");
@@ -136,8 +136,8 @@ function Navbar({ openModal, openCart }) {
                         )}
 
                         {/* Logout Button */}
-                        <button 
-                            className="btn-nav-logout" 
+                        <button
+                            className="btn-nav-logout"
                             onClick={handleLogout}
                             title="Log out of account"
                         >
@@ -153,4 +153,4 @@ function Navbar({ openModal, openCart }) {
     );
 }
 
-export default Navbar;
+export default Navbar;
