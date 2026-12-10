@@ -10,7 +10,7 @@ export default function ProductCard({ product, onAddToCart }) {
 
     const existingCartItem = cart.find((item) => item.id === product.id);
 
-    const [cartonQty, setCartonQty] = useState(existingCartItem?.qty ?? product?.minOrderQty ?? 1);
+    const [cartonQty, setCartonQty] = useState(existingCartItem?.quantity ?? product?.minOrderQty ?? 1);
 
     const handleIncrement = () => {
         if (isAdmin) return;
@@ -35,6 +35,9 @@ export default function ProductCard({ product, onAddToCart }) {
                 quantity: cartonQty            // Maps your 'cartonQty' to 'quantity'
             };
             addToCart(finalProduct);
+            if (onAddToCart) {
+                onAddToCart(product, cartonQty);
+            }
         }
     };
 

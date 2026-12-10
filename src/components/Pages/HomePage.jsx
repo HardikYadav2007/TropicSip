@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Navbar from "../common/Navbar";
 import Footer from "../common/Footer";
+import Toast from "../common/Toast";
 import LoginModal from "../auth/LoginModal";
 import Hero from "../user/Hero";
 import BottleMagic from "../user/bottleMagic";
@@ -26,18 +27,23 @@ export default function HomePage() {
     };
     const closeCart = () => setIsCartOpen(false);
 
+    const [toast, setToast] = useState({ title: "", message: "", image: "", type: "success" });
+
     const handleAddToCart = (product, quantity) => {
         if (isAdmin) return;
-        alert(`🛒 Added ${quantity} cartons of "${product.name}" to wholesale order request!`);
+        setToast({
+            title: product.name,
+            message: `${quantity} ${quantity === 1 ? "carton" : "cartons"} added to cart`,
+            image: product.image,
+            type: "success"
+        });
     };
 
     return (
         <div>
             {isModalOpen ? (
-                /* 1. If Login is open, ONLY render the Login component (full screen) */
                 <LoginModal closeModal={closeModal} />
             ) : (
-                /* 2. Otherwise, render the main page */
                 <>
                     <Navbar openModal={openModal} openCart={isAdmin ? null : openCart} />
                     <Hero />
@@ -47,10 +53,19 @@ export default function HomePage() {
                     <SellerForm openModal={openModal} />
                     <Footer />
 
-                    {/* 3. Render the Cart ON TOP of the main page */}
                     {(!isAdmin && isCartOpen) && (
                         <CartPage closeCart={closeCart} openModal={openModal} />
                     )}
+
+                    <Toast
+                        title={toast.title}
+                        message={toast.message}
+                        image={toast.image}
+                        type={toast.type}
+                        actionLabel={toast.type === "success" ? "View Cart ›" : ""}
+                        onAction={openCart}
+                        onClose={() => setToast({ title: "", message: "", image: "", type: "success" })}
+                    />
                 </>
             )}
         </div>
