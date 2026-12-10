@@ -1,9 +1,11 @@
 import fruitbg from '../../assets/fruit.jpg'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 export default function Login({ closeModal }) {
     const { login, signupUser } = useAuth();
+    const navigate = useNavigate();
     const [view, setView] = useState("Login");
 
     // Login Form State
@@ -31,6 +33,9 @@ export default function Login({ closeModal }) {
 
         const res = login(username, password);
         if (res.success) {
+            if (res.user?.role === "admin" || res.user?.role === "superadmin") {
+                navigate("/admin");
+            }
             if (closeModal) closeModal();
         } else {
             setError(res.error || "Invalid username or password.");

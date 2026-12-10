@@ -1,5 +1,6 @@
 import { ShoppingCart, ShieldCheck, User, LogOut, Store, LayoutDashboard, Sun, Moon } from "lucide-react";
 import { useContext } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { CartContext } from "./CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -8,18 +9,29 @@ function Navbar({ openModal, openCart }) {
     const { cart } = useContext(CartContext);
     const { currentUser, currentView, setCurrentView, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
+    const navigate = useNavigate();
+    const location = useLocation();
 
+    const isInsideAdmin = location.pathname.startsWith("/admin") || currentView === "admin";
     const links = ["Home", "Products", "About", "Contact"];
     const isAdmin = currentUser?.role === "admin" || currentUser?.role === "superadmin";
+
+    const handleLogout = () => {
+        logout();
+        navigate("/");
+    };
+
 
     return (
         <nav className="NavBar">
             <h1 className="siteLogo">
                 <a 
-                    href={currentView === "admin" ? "#" : "#home"} 
+                    href={isInsideAdmin ? "#" : "#home"} 
                     onClick={(e) => {
-                        if (currentView === "admin") {
+                        if (isInsideAdmin) {
                             e.preventDefault();
+                            setCurrentView("home");
+                            navigate("/");
                         }
                     }}
                 >
@@ -28,7 +40,7 @@ function Navbar({ openModal, openCart }) {
             </h1>
 
             {/* Navigation links - hidden in Admin portal */}
-            {currentView !== "admin" && (
+            {!isInsideAdmin && (
                 <ul style={{ display: "flex", gap: "1rem", alignItems: "center", listStyle: "none" }}>
                     {links.map((link, index) => (
                         <li key={index}>
@@ -59,7 +71,7 @@ function Navbar({ openModal, openCart }) {
                 </button>
 
                 {/* Cart Icon - NOT visible to admin or inside admin portal */}
-                {!isAdmin && currentView !== "admin" && (
+                {!isAdmin && !isInsideAdmin && (
                     <a 
                         href="#" 
                         onClick={(e) => {
@@ -90,10 +102,13 @@ function Navbar({ openModal, openCart }) {
                                     {currentUser.role === "superadmin" ? "Super Admin" : "Admin"}
                                 </span>
 
-                                {currentView === "admin" ? (
+                                {isInsideAdmin ? (
                                     <button 
                                         className="btn-nav-switch" 
-                                        onClick={() => setCurrentView("home")}
+                                        onClick={() => {
+                                            setCurrentView("home");
+                                            navigate("/");
+                                        }}
                                         title="Preview Customer Storefront"
                                     >
                                         <Store size={15} />
@@ -102,7 +117,10 @@ function Navbar({ openModal, openCart }) {
                                 ) : (
                                     <button 
                                         className="btn-nav-switch btn-nav-admin" 
-                                        onClick={() => setCurrentView("admin")}
+                                        onClick={() => {
+                                            setCurrentView("admin");
+                                            navigate("/admin");
+                                        }}
                                         title="Go to Admin Portal"
                                     >
                                         <LayoutDashboard size={15} />
@@ -120,7 +138,7 @@ function Navbar({ openModal, openCart }) {
                         {/* Logout Button */}
                         <button 
                             className="btn-nav-logout" 
-                            onClick={logout}
+                            onClick={handleLogout}
                             title="Log out of account"
                         >
                             <LogOut size={14} />

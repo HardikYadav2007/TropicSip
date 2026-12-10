@@ -16,12 +16,15 @@ import {
     ShieldCheck,
     Wheat
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 
-export default function AdminSidebar({ activeSection, onSelectSection, isOpen, onClose }) {
+export default function AdminSidebar({ isOpen, onClose }) {
     const { currentUser, logout, setCurrentView } = useAuth();
     const { theme, toggleTheme } = useTheme();
+    const location = useLocation();
+    const navigate = useNavigate();
 
     const primaryNavItems = [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -39,13 +42,26 @@ export default function AdminSidebar({ activeSection, onSelectSection, isOpen, o
         { id: "settings", label: "Settings", icon: Settings },
     ];
 
+    const isItemActive = (id) => {
+        if (id === "dashboard") {
+            return location.pathname === "/admin" || location.pathname === "/admin/" || location.pathname === "/admin/dashboard";
+        }
+        return location.pathname === `/admin/${id}` || location.pathname.startsWith(`/admin/${id}/`);
+    };
+
     const handleItemClick = (id) => {
-        onSelectSection(id);
+        navigate(id === "dashboard" ? "/admin" : `/admin/${id}`);
         if (onClose) onClose();
     };
 
     const handleSwitchToStore = () => {
         setCurrentView("home");
+        navigate("/");
+    };
+
+    const handleLogout = () => {
+        logout();
+        navigate("/");
     };
 
     return (
@@ -94,7 +110,7 @@ export default function AdminSidebar({ activeSection, onSelectSection, isOpen, o
                         <ul className="drawer-menu-list">
                             {primaryNavItems.map(item => {
                                 const Icon = item.icon;
-                                const isActive = activeSection === item.id;
+                                const isActive = isItemActive(item.id);
                                 return (
                                     <li key={item.id}>
                                         <button
@@ -121,7 +137,7 @@ export default function AdminSidebar({ activeSection, onSelectSection, isOpen, o
                         <ul className="drawer-menu-list">
                             {secondaryNavItems.map(item => {
                                 const Icon = item.icon;
-                                const isActive = activeSection === item.id;
+                                const isActive = isItemActive(item.id);
                                 return (
                                     <li key={item.id}>
                                         <button
@@ -182,7 +198,7 @@ export default function AdminSidebar({ activeSection, onSelectSection, isOpen, o
                     <button 
                         type="button"
                         className="drawer-action-btn btn-logout-action" 
-                        onClick={logout}
+                        onClick={handleLogout}
                         title="Log out of administrator account"
                     >
                         <LogOut size={17} />

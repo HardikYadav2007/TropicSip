@@ -1,57 +1,16 @@
 import { useState } from "react";
+import { Outlet } from "react-router-dom";
 import AdminSidebar from "../admin/AdminSidebar";
-import DashboardView from "../admin/views/DashboardView";
-import OrdersView from "../admin/views/OrdersView";
-import PaymentsView from "../admin/views/PaymentsView";
-import CustomersView from "../admin/views/CustomersView";
-import FarmersView from "../admin/views/FarmersView";
-import ReportsView from "../admin/views/ReportsView";
-import StatisticsView from "../admin/views/StatisticsView";
-import NotificationsView from "../admin/views/NotificationsView";
-import HelpView from "../admin/views/HelpView";
-import SettingsView from "../admin/views/SettingsView";
 import { Menu } from "lucide-react";
 import "../admin/AdminPortal.css";
 
 export default function AdminPage() {
-    // Current active drawer section ('dashboard' by default)
-    const [activeSection, setActiveSection] = useState("dashboard");
     const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
-
-    // Map section IDs to their corresponding modular view components
-    const renderActiveView = () => {
-        switch (activeSection) {
-            case "dashboard":
-                return <DashboardView />;
-            case "orders":
-                return <OrdersView />;
-            case "payments":
-                return <PaymentsView />;
-            case "customers":
-                return <CustomersView />;
-            case "farmers":
-                return <FarmersView />;
-            case "reports":
-                return <ReportsView />;
-            case "statistics":
-                return <StatisticsView />;
-            case "notifications":
-                return <NotificationsView />;
-            case "help":
-                return <HelpView />;
-            case "settings":
-                return <SettingsView />;
-            default:
-                return <DashboardView />;
-        }
-    };
 
     return (
         <div className="admin-portal-wrapper">
             {/* 1. Left Side Drawer Navigation */}
             <AdminSidebar
-                activeSection={activeSection}
-                onSelectSection={setActiveSection}
                 isOpen={isMobileDrawerOpen}
                 onClose={() => setIsMobileDrawerOpen(false)}
             />
@@ -74,9 +33,10 @@ export default function AdminPage() {
                     <div style={{ width: 22 }} />
                 </div>
 
-                {/* Dynamic Content Component according to selected Drawer item */}
-                {renderActiveView()}
+                {/* Nested Admin Sub-view renders here via React Router */}
+                <Outlet />
             </main>
         </div>
     );
 }
+
