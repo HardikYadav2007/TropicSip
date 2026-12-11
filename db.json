@@ -208,7 +208,7 @@
       "orderId": "TS-1002",
       "date": "2026-12-10T15:15:00.000Z",
       "status": "Processing",
-      "paymentStatus": "Pending Net-30",
+      "paymentStatus": "Paid",
       "paymentMethod": "Wholesale Net-30 / Credit Terms",
       "address": "74 Brigade Road, Near Metro Station, Bangalore",
       "customerUsername": "priyanair",
@@ -313,5 +313,6 @@
       "status": "Under Inspection",
       "adminNotes": "Agronomist assigned for soil & fruit Brix testing. Awaiting laboratory report."
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
