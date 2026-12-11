@@ -7,10 +7,10 @@ export const CartContext = createContext({
     updateQuantity: () => {},
     clearCart: () => {},
     setCart: () => {}
-})
+});
 
-export function CartProvider({children}){
-    const [cart,setCart] = useState([]);
+export function CartProvider({ children }) {
+    const [cart, setCart] = useState([]);
     const { currentUser } = useAuth();
     const isAdmin = currentUser?.role === "admin";
 
@@ -19,50 +19,47 @@ export function CartProvider({children}){
         if (isAdmin && cart.length > 0) {
             setCart([]);
         }
-    }, [isAdmin]);
+    }, [isAdmin, cart.length]);
 
-    const addToCart = (product)=>{
-        if (isAdmin) {
-            return;
-        }
-        setCart((prevCart)=>{
+    const addToCart = (product) => {
+        if (isAdmin) return;
 
-            const existingItem = prevCart.find((item)=>item.id===product.id)
-            if(existingItem){
+        const incomingQty = product.quantity || 1;
+
+        setCart((prevCart) => {
+            const existingItem = prevCart.find((item) => item.id === product.id);
+            if (existingItem) {
                 return prevCart.map((item) =>
-                item.id === product.id ? 
-                { ...item, qty: item.qty + (product.qty || 1) } 
-                    : item
-            );
+                    item.id === product.id
+                        ? { ...item, quantity: item.quantity + incomingQty }
+                        : item
+                );
             }
-            else{
-            return [...prevCart,product];
-            }
-        })
-    }
+            return [...prevCart, { ...product, quantity: incomingQty }];
+        });
+    };
 
-    const updateQuantity = (id,newqty)=>{
-        if (isAdmin) {
-            return;
-        }
-        if(newqty===0){
+    const updateQuantity = (id, newQty) => {
+        if (isAdmin) return;
+
+        if (newQty <= 0) {
             setCart((prevCart) => prevCart.filter((product) => product.id !== id));
+        } else {
+            setCart((prevCart) =>
+                prevCart.map((product) =>
+                    product.id === id ? { ...product, quantity: newQty } : product
+                )
+            );
         }
-        else{
-        setCart((prevCart)=>
-        prevCart.map((product)=>
-            product.id == id ? {...product,qty:newqty}:product
-        ))
-        }
-    }
+    };
 
     const clearCart = () => {
         setCart([]);
-    }
+    };
 
     return (
-        <CartContext.Provider value={{cart, addToCart, updateQuantity, clearCart, setCart}}>
+        <CartContext.Provider value={{ cart, addToCart, updateQuantity, clearCart, setCart }}>
             {children}
         </CartContext.Provider>
-    )
+    );
 }
