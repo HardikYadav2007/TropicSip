@@ -1,28 +1,24 @@
-import React, { useState, useEffect } from "react";
-import { getFarmerApplications, updateApplicationStatus } from "../../../data/customers";
+import { useState } from "react";
+import { useData } from "../../../context/DataContext";
 
 export default function FarmersView() {
-    const [applications, setApplications] = useState([]);
-    const [saveAlert, setSaveAlert] = useState("");
+    const { farmerApps, loading, error, refreshData, changeFarmerStatus } = useData();
+    const [saveAlert, setSaveAlert] = useState(null);
 
-    // Load the 2 demo applications
-    const loadApplications = () => {
-        const apps = getFarmerApplications();
-        // Ensure exactly 2 demo applications as requested
-        setApplications(apps.slice(0, 2));
-    };
-
-    useEffect(() => {
-        loadApplications();
-    }, []);
-
-    const handleStatusChange = (contractNumber, newStatus) => {
-        updateApplicationStatus(contractNumber, newStatus);
-        setApplications(prev => prev.map(a => 
-            a.contractNumber === contractNumber ? { ...a, status: newStatus } : a
-        ));
-        setSaveAlert(`✓ Status for ${contractNumber} changed to "${newStatus}"!`);
-        setTimeout(() => setSaveAlert(""), 3000);
+    const handleStatusChange = async (app, newStatus) => {
+        try {
+            await changeFarmerStatus(app.id, newStatus);
+            setSaveAlert({
+                type: "success",
+                text: `✓ Status for ${app.contractNumber} changed to "${newStatus}"!`,
+            });
+        } catch (err) {
+            setSaveAlert({
+                type: "error",
+                text: err.message || "Failed to update application status.",
+            });
+        }
+        setTimeout(() => setSaveAlert(null), 3000);
     };
 
     const statusOptions = ["Pending Review", "Under Inspection", "Approved", "Contract Dispatched", "Rejected"];
@@ -38,18 +34,42 @@ export default function FarmersView() {
                     </p>
                 </div>
                 <div style={{ background: "#2a2a3d", padding: "8px 16px", borderRadius: "8px", fontSize: "0.9rem" }}>
-                    Demo Applications: <strong style={{ color: "#ff7b00" }}>{applications.length}</strong>
+                    Total Applications: <strong style={{ color: "#ff7b00" }}>{farmerApps.length}</strong>
                 </div>
             </div>
 
             {saveAlert && (
-                <div style={{ background: "rgba(16, 185, 129, 0.2)", border: "1px solid #10b981", color: "#34d399", padding: "10px 16px", borderRadius: "8px", marginBottom: "16px", fontWeight: 600 }}>
-                    {saveAlert}
+                <div
+                    style={{
+                        background: saveAlert.type === "error" ? "rgba(239, 68, 68, 0.15)" : "rgba(16, 185, 129, 0.2)",
+                        border: `1px solid ${saveAlert.type === "error" ? "#ef4444" : "#10b981"}`,
+                        color: saveAlert.type === "error" ? "#fca5a5" : "#34d399",
+                        padding: "10px 16px",
+                        borderRadius: "8px",
+                        marginBottom: "16px",
+                        fontWeight: 600,
+                    }}
+                >
+                    {saveAlert.text}
                 </div>
             )}
 
-            {/* Applications List Table - No Filter, No Procurement Remarks */}
-            {applications.length === 0 ? (
+            {loading ? (
+                <div style={{ textAlign: "center", padding: "40px", background: "#1e1e2f", borderRadius: "12px", color: "#aaa" }}>
+                    Loading farmer applications...
+                </div>
+            ) : error ? (
+                <div style={{ textAlign: "center", padding: "40px", background: "#1e1e2f", borderRadius: "12px", color: "#fca5a5" }}>
+                    <p style={{ margin: "0 0 12px 0" }}>{error}</p>
+                    <button
+                        type="button"
+                        onClick={refreshData}
+                        style={{ background: "#ff7b00", color: "#15151f", border: "none", borderRadius: "6px", padding: "8px 16px", fontWeight: 700, cursor: "pointer" }}
+                    >
+                        Retry Connection
+                    </button>
+                </div>
+            ) : farmerApps.length === 0 ? (
                 <div style={{ textAlign: "center", padding: "40px", background: "#1e1e2f", borderRadius: "12px" }}>
                     <p style={{ color: "#888", fontSize: "1.1rem" }}>No farmer applications found.</p>
                 </div>
@@ -65,7 +85,7 @@ export default function FarmersView() {
                             </tr>
                         </thead>
                         <tbody>
-                            {applications.map((app) => (
+                            {farmerApps.map((app) => (
                                 <tr key={app.id || app.contractNumber} style={{ borderBottom: "1px solid #2a2a3d" }}>
                                     {/* Contract ID & Date */}
                                     <td style={{ padding: "14px", verticalAlign: "top" }}>
@@ -100,7 +120,7 @@ export default function FarmersView() {
                                     <td style={{ padding: "14px", verticalAlign: "top" }}>
                                         <select
                                             value={app.status || "Pending Review"}
-                                            onChange={(e) => handleStatusChange(app.contractNumber, e.target.value)}
+                                            onChange={(e) => handleStatusChange(app, e.target.value)}
                                             style={{
                                                 padding: "8px 12px",
                                                 borderRadius: "6px",

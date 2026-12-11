@@ -136,7 +136,7 @@ export const findCustomer = (identifier) => {
     if (!identifier) return null;
     const clean = String(identifier).trim().toLowerCase();
     const list = getCustomers();
-    return list.find(c => 
+    return list.find(c =>
         (c.id && String(c.id).toLowerCase() === clean) ||
         (c.username && c.username.toLowerCase() === clean) ||
         (c.email && c.email.toLowerCase() === clean)
@@ -150,7 +150,7 @@ export const registerOrUpdateCustomer = (userData) => {
     const cleanEmail = (userData.email || "").trim().toLowerCase();
     const cleanUsername = (userData.username || "").trim().toLowerCase();
 
-    const existingIndex = list.findIndex(c => 
+    const existingIndex = list.findIndex(c =>
         (cleanEmail && c.email?.toLowerCase() === cleanEmail) ||
         (cleanUsername && c.username?.toLowerCase() === cleanUsername)
     );
@@ -205,7 +205,7 @@ export const getFarmerApplications = () => {
     // Default to the 2 demo applications
     try {
         localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(initialDemoApplications));
-    } catch (e) {}
+    } catch (e) { }
     return initialDemoApplications;
 };
 
@@ -248,8 +248,8 @@ export const getCustomerApplications = (customerIdentifier) => {
     const apps = getFarmerApplications();
     if (!customerIdentifier) return apps;
     const clean = String(customerIdentifier).trim().toLowerCase();
-    return apps.filter(a => 
-        a.email?.toLowerCase() === clean || 
+    return apps.filter(a =>
+        a.email?.toLowerCase() === clean ||
         a.contractNumber?.toLowerCase() === clean ||
         (a.phone && a.phone.replace(/\D/g, '') === clean.replace(/\D/g, ''))
     );
@@ -293,6 +293,6 @@ export const addCustomerOrder = (identifier, orderData) => {
         const existingAllOrders = JSON.parse(localStorage.getItem("allOrders")) || [];
         existingAllOrders.unshift(orderData);
         localStorage.setItem("allOrders", JSON.stringify(existingAllOrders));
-    } catch (e) {}
+    } catch (e) { }
     return orderData;
 };

@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "../../context/AuthContext";
-import { 
-    addCustomerApplication, 
-    getCustomerApplications, 
-    findApplicationByQuery, 
-    findCustomer 
-} from "../../data/customers";
+import { useData } from "../../context/DataContext";
 import "./SellerForm.css";
 
 export default function SellerForm({ openModal }) {
     const { currentUser } = useAuth();
+    const { customers, farmerApps, submitFarmerApp } = useData();
+    const [formErrors, setFormErrors] = useState({});
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState("");
 
     // Steps: 0 = Landing, 1 = Personal Details, 2 = Crop Details, 3 = Confirmation, 'track' = Tracking Portal, 'auth-required' = Signin Gate
-    const [step, setStep] = useState(0);
+    const [rawStep, setStep] = useState(0);
+    const step = rawStep === 'auth-required' && currentUser ? 1 : rawStep;
     const [showInfo, setShowInfo] = useState(false);
     const [contractNumber, setContractNumber] = useState("");
 
@@ -41,31 +41,30 @@ export default function SellerForm({ openModal }) {
         agreed: false
     });
 
-    // Auto-fill from logged in account if available
-    useEffect(() => {
-        if (currentUser) {
-            const customerProfile = findCustomer(currentUser.id || currentUser.email);
-            const nameParts = (currentUser.name || "").trim().split(" ");
-            const first = nameParts[0] || "";
-            const last = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
+    const prefillFromCurrentUser = () => {
+        if (!currentUser) return;
+        const customerProfile = customers.find(
+            (c) =>
+                c.id === currentUser.id ||
+                c.email?.toLowerCase() === currentUser.email?.toLowerCase() ||
+                c.username?.toLowerCase() === currentUser.username?.toLowerCase()
+        );
+        const nameParts = (currentUser.name || "").trim().split(" ");
+        const first = nameParts[0] || "";
+        const last = nameParts.length > 1 ? nameParts.slice(1).join(" ") : "";
 
-            setFormData(prev => ({
-                ...prev,
-                firstName: prev.firstName || first,
-                lastName: prev.lastName || last,
-                email: prev.email || currentUser.email || "",
-                phone: prev.phone || customerProfile?.phone || currentUser.phone || "",
-                address: prev.address || customerProfile?.address || currentUser.address || "",
-                city: prev.city || customerProfile?.city || "",
-                state: prev.state || customerProfile?.state || "",
-                pincode: prev.pincode || customerProfile?.pincode || ""
-            }));
-
-            if (step === 'auth-required') {
-                setStep(1);
-            }
-        }
-    }, [currentUser, step]);
+        setFormData(prev => ({
+            ...prev,
+            firstName: prev.firstName || first,
+            lastName: prev.lastName || last,
+            email: prev.email || currentUser.email || "",
+            phone: prev.phone || customerProfile?.phone || currentUser.phone || "",
+            address: prev.address || customerProfile?.address || currentUser.address || "",
+            city: prev.city || customerProfile?.city || "",
+            state: prev.state || customerProfile?.state || "",
+            pincode: prev.pincode || customerProfile?.pincode || ""
+        }));
+    };
 
     // Selected fruits state
     const [selectedFruits, setSelectedFruits] = useState({
@@ -83,6 +82,7 @@ export default function SellerForm({ openModal }) {
             ...prev,
             [fruit]: !prev[fruit]
         }));
+        setFormErrors(prev => ({ ...prev, fruits: "" }));
     };
 
     const handleInputChange = (e) => {
@@ -91,62 +91,113 @@ export default function SellerForm({ openModal }) {
             ...prev,
             [name]: type === "checkbox" ? checked : value
         }));
+        if (formErrors[name]) {
+            setFormErrors(prev => ({ ...prev, [name]: "" }));
+        }
     };
 
     const handleSellNowClick = () => {
         if (!currentUser) {
             setStep('auth-required');
         } else {
+            prefillFromCurrentUser();
             setStep(1);
         }
     };
 
     const handleForm1Submit = (e) => {
         e.preventDefault();
+        const errors = {};
+        const cleanPhone = formData.phone.replace(/[\s-]/g, "").replace(/^\+91/, "");
+        if (!/^\d{10}$/.test(cleanPhone)) {
+            errors.phone = "Enter a valid 10-digit mobile number.";
+        }
+        if (!/^\d{6}$/.test(formData.pincode.trim())) {
+            errors.pincode = "Enter a valid 6-digit pincode.";
+        }
+
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            return;
+        }
+        setFormErrors({});
         setStep(2);
     };
 
-    const handleForm2Submit = (e) => {
+    const handleForm2Submit = async (e) => {
         e.preventDefault();
+        setSubmitError("");
+        const errors = {};
+
+        const cleanAadhar = formData.aadhar.replace(/\s+/g, "");
+        if (!/^\d{12}$/.test(cleanAadhar)) {
+            errors.aadhar = "Aadhaar number must be exactly 12 digits.";
+        }
+        if (!/^[A-Z]{5}\d{4}[A-Z]$/i.test(formData.pan.trim())) {
+            errors.pan = "Enter a valid 10-character PAN (e.g. ABCDE1234F).";
+        }
+
+        const activeFruits = Object.keys(selectedFruits).filter(k => k !== "Others" && selectedFruits[k]);
+        if (selectedFruits.Others) {
+            if (!formData.othersFruit.trim()) {
+                errors.othersFruit = "Please specify the other fruit name.";
+            } else {
+                activeFruits.push(formData.othersFruit.trim());
+            }
+        }
+        if (activeFruits.length === 0) {
+            errors.fruits = "Please select at least one fruit you want to supply.";
+        }
+        if (Number(formData.quantity) <= 0) {
+            errors.quantity = "Estimated supply quantity must be greater than 0 Kgs.";
+        }
+
+        if (Object.keys(errors).length > 0) {
+            setFormErrors(errors);
+            return;
+        }
+
         const randomDigits = Math.floor(100000 + Math.random() * 900000);
         const newContract = `TS-${randomDigits}`;
         setContractNumber(newContract);
-
-        // Collect all selected fruits
-        const activeFruits = Object.keys(selectedFruits).filter(k => selectedFruits[k]);
-        if (selectedFruits.Others && formData.othersFruit) {
-            activeFruits.push(formData.othersFruit.trim());
-        }
 
         const newSubmission = {
             id: `SUB-${Date.now()}`,
             contractNumber: newContract,
             submittedAt: new Date().toISOString(),
             farmerName: `${formData.firstName} ${formData.middleName ? formData.middleName + ' ' : ''}${formData.lastName}`.trim(),
-            email: formData.email,
-            phone: formData.phone,
-            address: formData.address,
-            city: formData.city,
-            state: formData.state,
-            pincode: formData.pincode,
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+            address: formData.address.trim(),
+            city: formData.city.trim(),
+            state: formData.state.trim(),
+            pincode: formData.pincode.trim(),
             country: formData.country || "India",
-            aadhar: formData.aadhar,
-            pan: formData.pan,
-            quantity: formData.quantity,
-            fruits: activeFruits.length > 0 ? activeFruits : ["Mixed Fruits"],
+            aadhar: cleanAadhar,
+            pan: formData.pan.trim().toUpperCase(),
+            quantity: Number(formData.quantity),
+            fruits: activeFruits,
             status: "Pending Review",
             adminNotes: "Application successfully submitted. Awaiting initial document verification."
         };
 
-        // Save into customer profile in customers.js & sync with global submissions
-        addCustomerApplication(currentUser?.id || formData.email, newSubmission);
-
-        setStep(3);
+        try {
+            setSubmitting(true);
+            await submitFarmerApp(newSubmission);
+            setFormErrors({});
+            setStep(3);
+        } catch (err) {
+            setSubmitError(err.message || "Failed to submit application. Ensure json-server is running.");
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const resetForm = () => {
         setStep(0);
         setShowInfo(false);
+        setFormErrors({});
+        setSubmitError("");
         setFormData({
             firstName: "",
             middleName: "",
@@ -175,6 +226,17 @@ export default function SellerForm({ openModal }) {
         });
     };
 
+    const searchApplications = (queryText) => {
+        const clean = String(queryText).trim().toLowerCase();
+        const digits = clean.replace(/\D/g, "");
+        return farmerApps.filter((app) =>
+            app.contractNumber?.toLowerCase().includes(clean) ||
+            app.email?.toLowerCase().includes(clean) ||
+            app.farmerName?.toLowerCase().includes(clean) ||
+            (digits && app.phone?.replace(/\D/g, "").includes(digits))
+        );
+    };
+
     // Tracking Handlers
     const handleTrackSearch = (e) => {
         if (e) e.preventDefault();
@@ -183,8 +245,7 @@ export default function SellerForm({ openModal }) {
             setHasSearched(false);
             return;
         }
-        const results = findApplicationByQuery(searchQuery.trim());
-        setSearchResults(results);
+        setSearchResults(searchApplications(searchQuery));
         setHasSearched(true);
     };
 
@@ -195,9 +256,11 @@ export default function SellerForm({ openModal }) {
     };
 
     // Applications tied to current logged in user
-    const userApplications = currentUser 
-        ? getCustomerApplications(currentUser.id || currentUser.email)
-        : [];
+    const userApplications = useMemo(() => {
+        if (!currentUser) return [];
+        const cleanEmail = currentUser.email?.toLowerCase();
+        return farmerApps.filter((a) => a.email?.toLowerCase() === cleanEmail);
+    }, [farmerApps, currentUser]);
 
     return (
         <section id="seller-form" className="seller-section">
@@ -217,8 +280,8 @@ export default function SellerForm({ openModal }) {
                                 <button className="btn btn-primary" onClick={handleSellNowClick}>
                                     Sell Now 🚀
                                 </button>
-                                <button 
-                                    className="btn btn-secondary track-action-btn" 
+                                <button
+                                    className="btn btn-secondary track-action-btn"
                                     onClick={() => { setStep('track'); setSearchResults([]); setHasSearched(false); }}
                                 >
                                     Track Application 📋
@@ -266,16 +329,16 @@ export default function SellerForm({ openModal }) {
                             </p>
 
                             <div className="auth-gate-actions">
-                                <button 
-                                    className="btn btn-primary" 
+                                <button
+                                    className="btn btn-primary"
                                     onClick={() => {
                                         if (openModal) openModal();
                                     }}
                                 >
                                     Sign In / Register to Apply ➔
                                 </button>
-                                <button 
-                                    className="btn btn-secondary" 
+                                <button
+                                    className="btn btn-secondary"
                                     onClick={() => setStep(0)}
                                 >
                                     Cancel & Return
@@ -378,6 +441,7 @@ export default function SellerForm({ openModal }) {
                                         value={formData.phone}
                                         onChange={handleInputChange}
                                     />
+                                    {formErrors.phone && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.phone}</span>}
                                 </div>
                             </div>
 
@@ -430,6 +494,7 @@ export default function SellerForm({ openModal }) {
                                         value={formData.pincode}
                                         onChange={handleInputChange}
                                     />
+                                    {formErrors.pincode && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.pincode}</span>}
                                 </div>
                             </div>
 
@@ -461,6 +526,7 @@ export default function SellerForm({ openModal }) {
                                         value={formData.aadhar}
                                         onChange={handleInputChange}
                                     />
+                                    {formErrors.aadhar && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.aadhar}</span>}
                                 </div>
                                 <div className="input-group">
                                     <label htmlFor="pan">PAN Number *</label>
@@ -473,6 +539,7 @@ export default function SellerForm({ openModal }) {
                                         value={formData.pan}
                                         onChange={handleInputChange}
                                     />
+                                    {formErrors.pan && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.pan}</span>}
                                 </div>
                             </div>
 
@@ -494,6 +561,8 @@ export default function SellerForm({ openModal }) {
                                     ))}
                                 </div>
 
+                                {formErrors.fruits && <p style={{ color: "#ef4444", fontSize: "0.8rem", marginTop: "6px" }}>{formErrors.fruits}</p>}
+
                                 {selectedFruits.Others && (
                                     <div className="input-group margin-top">
                                         <label htmlFor="othersFruit">Specify Other Fruits</label>
@@ -505,6 +574,7 @@ export default function SellerForm({ openModal }) {
                                             value={formData.othersFruit}
                                             onChange={handleInputChange}
                                         />
+                                        {formErrors.othersFruit && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.othersFruit}</span>}
                                     </div>
                                 )}
                             </div>
@@ -520,7 +590,14 @@ export default function SellerForm({ openModal }) {
                                     value={formData.quantity}
                                     onChange={handleInputChange}
                                 />
+                                {formErrors.quantity && <span style={{ color: "#ef4444", fontSize: "0.78rem" }}>{formErrors.quantity}</span>}
                             </div>
+
+                            {submitError && (
+                                <p style={{ color: "#ef4444", fontSize: "0.85rem", fontWeight: 600, marginTop: "10px" }}>
+                                    ⚠️ {submitError}
+                                </p>
+                            )}
 
                             <div className="terms-checkbox">
                                 <label htmlFor="agreed" className="checkbox-label">
@@ -542,8 +619,8 @@ export default function SellerForm({ openModal }) {
                                 <button type="button" className="btn btn-secondary" onClick={() => setStep(1)}>
                                     ⬅ Back
                                 </button>
-                                <button type="submit" className="btn btn-primary">
-                                    Submit Application 🚀
+                                <button type="submit" className="btn btn-primary" disabled={submitting}>
+                                    {submitting ? "Submitting..." : "Submit Application 🚀"}
                                 </button>
                             </div>
                         </form>
@@ -563,8 +640,8 @@ export default function SellerForm({ openModal }) {
                             <div className="contract-box">
                                 <span className="contract-label">Your Sourcing Contract Number</span>
                                 <h3 className="contract-number">{contractNumber}</h3>
-                                <button 
-                                    className="btn-copy-chip" 
+                                <button
+                                    className="btn-copy-chip"
                                     onClick={() => handleCopyContract(contractNumber)}
                                 >
                                     {copySuccess === contractNumber ? "✓ Copied to clipboard!" : "📋 Copy Contract ID"}
@@ -575,13 +652,12 @@ export default function SellerForm({ openModal }) {
                             </div>
 
                             <div className="thanks-actions" style={{ gap: "16px", flexWrap: "wrap" }}>
-                                <button 
-                                    className="btn btn-primary" 
+                                <button
+                                    className="btn btn-primary"
                                     onClick={() => {
                                         setStep('track');
                                         setSearchQuery(contractNumber);
-                                        const res = findApplicationByQuery(contractNumber);
-                                        setSearchResults(res);
+                                        setSearchResults(searchApplications(contractNumber));
                                         setHasSearched(true);
                                     }}
                                 >
@@ -604,8 +680,8 @@ export default function SellerForm({ openModal }) {
                                         Monitor verification progress, agronomist field visits, and procurement contract status in real-time.
                                     </p>
                                 </div>
-                                <button 
-                                    className="btn btn-secondary btn-sm" 
+                                <button
+                                    className="btn btn-secondary btn-sm"
                                     onClick={() => setStep(0)}
                                 >
                                     ← Back to Portal Home
@@ -614,8 +690,8 @@ export default function SellerForm({ openModal }) {
 
                             {/* Search Bar */}
                             <form className="track-search-box" onSubmit={handleTrackSearch}>
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     className="track-input"
                                     placeholder="Enter your Contract Number (e.g. TS-123456) or Phone / Email..."
                                     value={searchQuery}
@@ -625,8 +701,8 @@ export default function SellerForm({ openModal }) {
                                     Track Now 🔍
                                 </button>
                                 {searchQuery && (
-                                    <button 
-                                        type="button" 
+                                    <button
+                                        type="button"
                                         className="btn btn-secondary"
                                         onClick={() => { setSearchQuery(""); setSearchResults([]); setHasSearched(false); }}
                                     >
@@ -640,8 +716,8 @@ export default function SellerForm({ openModal }) {
                                 <div className="track-login-banner">
                                     <span>💡 Have an account?</span>
                                     <span style={{ color: "var(--text-muted)" }}>Sign in to automatically view all your submitted applications without searching.</span>
-                                    <button 
-                                        className="btn-login-inline" 
+                                    <button
+                                        className="btn-login-inline"
                                         onClick={() => { if (openModal) openModal(); }}
                                     >
                                         Sign In Now
@@ -664,9 +740,9 @@ export default function SellerForm({ openModal }) {
                                         </div>
                                     ) : (
                                         searchResults.map(app => (
-                                            <ApplicationCard 
-                                                key={app.id || app.contractNumber} 
-                                                app={app} 
+                                            <ApplicationCard
+                                                key={app.id || app.contractNumber}
+                                                app={app}
                                                 onCopy={handleCopyContract}
                                                 copySuccess={copySuccess}
                                             />
@@ -690,8 +766,8 @@ export default function SellerForm({ openModal }) {
                                             <span style={{ fontSize: "2.5rem" }}>🚜</span>
                                             <h4>No Applications Yet</h4>
                                             <p>You haven't submitted any farmer supply applications with this account yet.</p>
-                                            <button 
-                                                className="btn btn-primary" 
+                                            <button
+                                                className="btn btn-primary"
                                                 style={{ marginTop: "12px" }}
                                                 onClick={() => setStep(1)}
                                             >
@@ -700,9 +776,9 @@ export default function SellerForm({ openModal }) {
                                         </div>
                                     ) : (
                                         userApplications.map(app => (
-                                            <ApplicationCard 
-                                                key={app.id || app.contractNumber} 
-                                                app={app} 
+                                            <ApplicationCard
+                                                key={app.id || app.contractNumber}
+                                                app={app}
                                                 onCopy={handleCopyContract}
                                                 copySuccess={copySuccess}
                                             />
@@ -754,8 +830,8 @@ function ApplicationCard({ app, onCopy, copySuccess }) {
                 <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                         <span className="app-contract-badge">{app.contractNumber}</span>
-                        <button 
-                            className="btn-mini-copy" 
+                        <button
+                            className="btn-mini-copy"
                             title="Copy Contract Number"
                             onClick={() => onCopy(app.contractNumber)}
                         >

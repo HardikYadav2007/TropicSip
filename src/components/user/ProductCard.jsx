@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import { useContext, useState } from 'react';
 import { CartContext } from '../common/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import './ProductCard.css';
@@ -41,14 +41,17 @@ export default function ProductCard({ product, onAddToCart }) {
         }
     };
 
-    const isLowStock = product.stockCartons < 20;
+    const isOutOfStock = Number(product.stockCartons || 0) <= 0;
+    const isLowStock = !isOutOfStock && Number(product.stockCartons) < 20;
 
     return (
         <div className="product-card glass-card">
             {/* Top Badges */}
             <div className="card-badges">
                 {product.isPopular && <span className="badge badge-popular">🔥 Bestseller</span>}
-                {isLowStock ? (
+                {isOutOfStock ? (
+                    <span className="badge badge-low-stock">🚫 Out of Stock</span>
+                ) : isLowStock ? (
                     <span className="badge badge-low-stock">⚠️ Low Stock ({product.stockCartons})</span>
                 ) : (
                     <span className="badge badge-category">{product.category}</span>
@@ -99,17 +102,17 @@ export default function ProductCard({ product, onAddToCart }) {
                             type="button"
                             className="qty-btn"
                             onClick={handleDecrement}
-                            disabled={isAdmin || cartonQty <= (product.minOrderQty || 1)}
+                            disabled={isAdmin || isOutOfStock || cartonQty <= (product.minOrderQty || 1)}
                             aria-label="Decrease quantity"
                         >
                             -
                         </button>
-                        <span className="qty-count">{cartonQty}</span>
+                        <span className="qty-count">{isOutOfStock ? 0 : cartonQty}</span>
                         <button
                             type="button"
                             className="qty-btn"
                             onClick={handleIncrement}
-                            disabled={isAdmin || cartonQty >= product.stockCartons}
+                            disabled={isAdmin || isOutOfStock || cartonQty >= product.stockCartons}
                             aria-label="Increase quantity"
                         >
                             +
@@ -118,12 +121,18 @@ export default function ProductCard({ product, onAddToCart }) {
 
                     <button
                         type="button"
-                        className={`btn btn-primary add-cart-btn ${isAdmin ? 'admin-disabled' : ''}`}
+                        className={`btn btn-primary add-cart-btn ${isAdmin || isOutOfStock ? 'admin-disabled' : ''}`}
                         onClick={handleAddToCart}
-                        disabled={isAdmin}
-                        title={isAdmin ? "Admins cannot place orders through the storefront" : `Add ${cartonQty} to Cart`}
+                        disabled={isAdmin || isOutOfStock}
+                        title={
+                            isAdmin
+                                ? "Admins cannot place orders through the storefront"
+                                : isOutOfStock
+                                ? "Currently out of stock"
+                                : `Add ${cartonQty} to Cart`
+                        }
                     >
-                        {isAdmin ? "Disabled for Admin" : `Add ${cartonQty} to Cart`}
+                        {isAdmin ? "Disabled for Admin" : isOutOfStock ? "Out of Stock" : `Add ${cartonQty} to Cart`}
                     </button>
                 </div>
             </div>
