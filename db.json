@@ -312,6 +312,27 @@
       ],
       "status": "Under Inspection",
       "adminNotes": "Agronomist assigned for soil & fruit Brix testing. Awaiting laboratory report."
+    },
+    {
+      "id": "105V7obC2vA",
+      "contractNumber": "TS-454559",
+      "submittedAt": "2026-12-11T19:40:20.539Z",
+      "farmerName": "Hardik . yadav",
+      "email": "hardikdemo@gmail.com",
+      "phone": "7894561230",
+      "address": "hisra",
+      "city": "hisra",
+      "state": "haryana",
+      "pincode": "125033",
+      "country": "India",
+      "aadhar": "789451237894",
+      "pan": "ABCDE1234F",
+      "quantity": 789,
+      "fruits": [
+        "Oranges"
+      ],
+      "status": "Approved",
+      "adminNotes": "Application successfully submitted. Awaiting initial document verification."
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
