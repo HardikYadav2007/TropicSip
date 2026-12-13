@@ -91,7 +91,7 @@
       "category": "Tropical",
       "pricePerCarton": 1300,
       "unitsPerCarton": 24,
-      "stockCartons": 75,
+      "stockCartons": 73,
       "minOrderQty": 2,
       "description": "Velvety sweet cold-pressed pink guava with natural pectin, rich in dietary fiber and vitamin C.",
       "imageKey": "guava",
@@ -133,7 +133,7 @@
       "category": "Tropical",
       "pricePerCarton": 1250,
       "unitsPerCarton": 24,
-      "stockCartons": 110,
+      "stockCartons": 108,
       "minOrderQty": 2,
       "description": "Sweet and tangy Queen pineapple juice with crushed mint undertones. Pure tropical sunshine.",
       "imageKey": "pineapple",
@@ -235,6 +235,57 @@
           "qty": 2
         }
       ]
+    },
+    {
+      "orderId": "TS-5188",
+      "date": "12/13/2026, 9:13:55 PM",
+      "status": "Pending",
+      "address": "Vill-Hensal",
+      "customerUsername": "Suman@2006",
+      "customerName": "Suman Kumar Jyotishi",
+      "customerEmail": "suman123@gmail.com",
+      "customerPhone": "",
+      "totalAmount": 5100,
+      "totalCartons": 4,
+      "paymentMethod": "Wholesale Net-30 / Credit Terms",
+      "items": [
+        {
+          "id": "prod_7",
+          "name": "Pink Guava Nectar",
+          "flavor": "Ripe Tropical Pink Guava",
+          "category": "Tropical",
+          "pricePerCarton": 1300,
+          "unitsPerCarton": 24,
+          "stockCartons": 75,
+          "minOrderQty": 2,
+          "description": "Velvety sweet cold-pressed pink guava with natural pectin, rich in dietary fiber and vitamin C.",
+          "imageKey": "guava",
+          "isPopular": true,
+          "bgGradient": "linear-gradient(135deg, #FCE4EC, #F8BBD0)",
+          "image": "/src/assets/guava_juice.jpg",
+          "price": 1300,
+          "quantity": 2
+        },
+        {
+          "id": "prod_10",
+          "name": "Golden Pineapple Zing",
+          "flavor": "Queen Pineapple Crisp",
+          "category": "Tropical",
+          "pricePerCarton": 1250,
+          "unitsPerCarton": 24,
+          "stockCartons": 110,
+          "minOrderQty": 2,
+          "description": "Sweet and tangy Queen pineapple juice with crushed mint undertones. Pure tropical sunshine.",
+          "imageKey": "pineapple",
+          "isPopular": false,
+          "bgGradient": "linear-gradient(135deg, #FFF8E1, #FFECB3)",
+          "image": "/src/assets/pineapple_juice.jpg",
+          "price": 1250,
+          "quantity": 2
+        }
+      ],
+      "id": "fn47LuV6fgo",
+      "paymentStatus": "Pending Net-30"
     }
   ],
   "customers": [
@@ -271,6 +322,17 @@
       "pincode": "560025",
       "joinDate": "22/10/2026",
       "role": "user"
+    },
+    {
+      "username": "Suman@2006",
+      "name": "Suman Kumar Jyotishi",
+      "email": "suman123@gmail.com",
+      "phone": "",
+      "address": "Vill-Hensal",
+      "addresses": [
+        "Vill-Hensal"
+      ],
+      "id": "MngvnbHZIdo"
     }
   ],
   "farmerApplications": [
@@ -313,5 +375,6 @@
       "status": "Under Inspection",
       "adminNotes": "Agronomist assigned for soil & fruit Brix testing. Awaiting laboratory report."
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

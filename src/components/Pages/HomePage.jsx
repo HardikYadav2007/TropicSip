@@ -33,7 +33,7 @@ export default function HomePage() {
         if (isAdmin) return;
         setToast({
             title: product.name,
-            message: `${quantity} ${quantity === 1 ? "carton" : "cartons"} added to cart`,
+            message: `Product added to cart`,
             image: product.image,
             type: "success"
         });

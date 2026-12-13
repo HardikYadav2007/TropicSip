@@ -333,3 +333,43 @@
     font-size: 0.9rem;
     color: var(--text-muted, #555);
 }
+.order-error-banner {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+}
+.cart-item {
+    position: relative;
+    padding-top: 24px; /* gives breathing room so ✕ doesn't overlap the qty buttons */
+}
+
+.remove-item-btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 0.85rem;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.remove-item-btn:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.cart-item-actions button:disabled,
+.place-order-btn:disabled,
+.back-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
