@@ -1,4 +1,5 @@
 import { useData } from "../../../context/DataContext";
+import "./StatisticsView.css";
 
 export default function StatisticsView() {
     const { products, orders, customers, farmerApps, loading, error, refreshData } = useData();
@@ -37,75 +38,90 @@ export default function StatisticsView() {
     const yTicks = [0, 1, 2, 3, 4].map((step) => Math.round((step / 4) * maxOrders));
 
     return (
-        <div style={{ padding: "30px", color: "#fff", width: "100%", boxSizing: "border-box" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", borderBottom: "2px solid #333", paddingBottom: "16px", marginBottom: "20px" }}>
+        <div className="admin-view-container">
+            <div className="stats-header">
                 <div>
-                    <h2 style={{ color: "#ff7b00", margin: "0 0 6px 0" }}>Statistics</h2>
-                    <p style={{ color: "#aaa", margin: 0, fontSize: "0.95rem" }}>
+                    <h2 className="stats-title">Statistics</h2>
+                    <p className="stats-subtitle">
                         Live totals for orders, sales, farmers, customers, and products from DataContext.
                     </p>
                 </div>
                 <button
                     type="button"
+                    className="stats-refresh-btn"
                     onClick={refreshData}
-                    style={{ background: "#2a2a3d", color: "#ff7b00", border: "1px solid #444", borderRadius: "6px", padding: "8px 14px", fontFamily: "inherit", fontSize: "0.88rem", fontWeight: 600, cursor: "pointer" }}
                 >
                     Refresh
                 </button>
             </div>
 
             {loading ? (
-                <div style={{ padding: "32px", background: "#1e1e2f", border: "1px solid #2a2a3d", borderRadius: "10px", textAlign: "center", color: "#aaa" }}>
-                    Loading live statistics...
-                </div>
+                <div className="stats-state-box">Loading live statistics...</div>
             ) : error ? (
-                <div style={{ padding: "32px", background: "#1e1e2f", border: "1px solid #2a2a3d", borderRadius: "10px", textAlign: "center", color: "#fca5a5" }}>
-                    <p style={{ margin: "0 0 12px 0" }}>{error}</p>
+                <div className="stats-state-box">
+                    <p className="stats-error-text">{error}</p>
                     <button
                         type="button"
+                        className="stats-retry-btn"
                         onClick={refreshData}
-                        style={{ background: "#ff7b00", color: "#15151f", border: "none", borderRadius: "6px", padding: "8px 16px", fontWeight: 700, cursor: "pointer" }}
                     >
                         Retry Connection
                     </button>
                 </div>
             ) : (
                 <>
-                    <dl style={{ display: "flex", flexWrap: "wrap", gap: "16px", margin: 0 }}>
+                    <dl className="stats-kpi-grid">
                         {liveStatistics.map((statistic) => (
-                            <div key={statistic.label} style={{ flex: "1 1 220px", minWidth: 0, background: "#1e1e2f", border: "1px solid #2a2a3d", borderRadius: "10px", padding: "24px" }}>
-                                <dt style={{ color: "#bbb", fontSize: "0.92rem", marginBottom: "12px" }}>
-                                    {statistic.label}
-                                </dt>
-                                <dd style={{ color: "#ff7b00", fontSize: "2rem", fontWeight: 700, margin: 0 }}>
-                                    {statistic.value}
-                                </dd>
+                            <div key={statistic.label} className="stats-kpi-card">
+                                <dt className="stats-kpi-label">{statistic.label}</dt>
+                                <dd className="stats-kpi-value">{statistic.value}</dd>
                             </div>
                         ))}
                     </dl>
 
-                    <figure style={{ margin: "24px 0 0", padding: "24px", background: "#1e1e2f", border: "1px solid #2a2a3d", borderRadius: "10px", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", overflow: "hidden" }}>
-                        <figcaption style={{ marginBottom: "20px" }}>
-                            <h3 style={{ color: "#ff7b00", margin: "0 0 6px", fontSize: "1.15rem" }}>Orders Overview</h3>
-                            <p style={{ color: "#aaa", margin: 0, fontSize: "0.95rem" }}>
+                    <figure className="stats-chart-card">
+                        <figcaption className="stats-chart-caption">
+                            <h3 className="stats-chart-title">Orders Overview</h3>
+                            <p className="stats-subtitle">
                                 Live daily order counts from DataContext.
                             </p>
                         </figcaption>
 
                         {dailyOrders.length === 0 ? (
-                            <p style={{ color: "#aaa", margin: 0 }}>No orders placed yet.</p>
+                            <p className="stats-subtitle">No orders placed yet.</p>
                         ) : (
-                            <div style={{ width: "100%", overflowX: "auto" }}>
-                                <svg viewBox="0 0 760 300" role="img" aria-labelledby="orders-chart-title" style={{ display: "block", width: "100%", minWidth: "600px", height: "auto" }}>
+                            <div className="stats-chart-scroll">
+                                <svg
+                                    viewBox="0 0 760 300"
+                                    role="img"
+                                    aria-labelledby="orders-chart-title"
+                                    className="stats-chart-svg"
+                                >
                                     <title id="orders-chart-title">Live daily orders overview</title>
-                                    <text x="48" y="20" fill="#bbb" fontSize="13">Orders</text>
+                                    <text x="48" y="20" className="stats-axis-text" fontSize="13">
+                                        Orders
+                                    </text>
                                     {yTicks.map((tick, idx) => {
                                         const y = 240 - (tick / maxOrders) * 200;
 
                                         return (
                                             <g key={`${tick}-${idx}`}>
-                                                <line x1="48" x2="736" y1={y} y2={y} stroke={tick === 0 ? "#777" : "#343447"} />
-                                                <text x="36" y={y + 5} fill="#bbb" fontSize="14" textAnchor="end">{tick}</text>
+                                                <line
+                                                    x1="48"
+                                                    x2="736"
+                                                    y1={y}
+                                                    y2={y}
+                                                    className={tick === 0 ? "stats-grid-base" : "stats-grid-line"}
+                                                />
+                                                <text
+                                                    x="36"
+                                                    y={y + 5}
+                                                    className="stats-axis-text"
+                                                    fontSize="14"
+                                                    textAnchor="end"
+                                                >
+                                                    {tick}
+                                                </text>
                                             </g>
                                         );
                                     })}
@@ -116,9 +132,33 @@ export default function StatisticsView() {
 
                                         return (
                                             <g key={day.date}>
-                                                <rect x={x} y={240 - height} width="46" height={height} rx="4" fill="#ff7b00" />
-                                                <text x={x + 23} y={228 - height} fill="#fff" fontSize="15" fontWeight="600" textAnchor="middle">{day.orders}</text>
-                                                <text x={x + 23} y="269" fill="#bbb" fontSize="14" textAnchor="middle">{day.date}</text>
+                                                <rect
+                                                    x={x}
+                                                    y={240 - height}
+                                                    width="46"
+                                                    height={height}
+                                                    rx="4"
+                                                    className="stats-bar-rect"
+                                                />
+                                                <text
+                                                    x={x + 23}
+                                                    y={228 - height}
+                                                    className="stats-bar-value"
+                                                    fontSize="15"
+                                                    fontWeight="600"
+                                                    textAnchor="middle"
+                                                >
+                                                    {day.orders}
+                                                </text>
+                                                <text
+                                                    x={x + 23}
+                                                    y="269"
+                                                    className="stats-axis-text"
+                                                    fontSize="14"
+                                                    textAnchor="middle"
+                                                >
+                                                    {day.date}
+                                                </text>
                                             </g>
                                         );
                                     })}
