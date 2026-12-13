@@ -142,7 +142,14 @@ export default function OrdersView() {
                                 return (
                                     <tr key={rowKey}>
                                         <td className="order-id-col">{order.orderId || order.id}</td>
-                                        <td className="date-col">{order.date}</td>
+                                        <td className="date-col">
+                                            {order.date && !Number.isNaN(new Date(order.date).getTime())
+                                                ? new Date(order.date).toLocaleString('en-IN', {
+                                                      dateStyle: 'medium',
+                                                      timeStyle: 'short',
+                                                  })
+                                                : order.date || 'Recent'}
+                                        </td>
                                         <td>
                                             <div>@{order.customerUsername || 'Guest'}</div>
                                             {order.customerName && (

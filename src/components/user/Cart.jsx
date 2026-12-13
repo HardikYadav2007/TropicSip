@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import './cart.css';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
@@ -92,7 +92,7 @@ export default function Cart({ closeCart, openModal }) {
 
             const newOrder = {
                 orderId: `TS-${Math.floor(1000 + Math.random() * 9000)}`,
-                date: new Date().toLocaleString(),
+                date: new Date().toISOString(),
                 status: 'Pending',
                 address: finalAddress,
                 customerUsername: currentUser?.username || 'Guest',

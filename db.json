@@ -238,7 +238,7 @@
     },
     {
       "orderId": "TS-5188",
-      "date": "12/13/2026, 9:13:55 PM",
+      "date": "2026-12-13T15:43:55.000Z",
       "status": "Pending",
       "address": "Vill-Hensal",
       "customerUsername": "Suman@2006",
@@ -289,7 +289,7 @@
     },
     {
       "orderId": "TS-9325",
-      "date": "12/13/2026, 10:51:27 PM",
+      "date": "2026-12-13T17:21:27.000Z",
       "status": "Pending",
       "address": "Vill-Rajpura",
       "customerUsername": "Ashish",
