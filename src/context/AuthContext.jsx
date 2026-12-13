@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { initialUsers, initialAdmins } from "../data/initialData";
 import { registerOrUpdateCustomer } from "../data/customers";
+import { createCustomer } from "../services/api";
 
 export const AuthContext = createContext({
     currentUser: null,
@@ -20,7 +21,7 @@ export function AuthProvider({ children }) {
         return saved ? JSON.parse(saved) : initialUsers;
     });
 
-    const [admins, setAdmins] = useState(() => {
+    const [admins] = useState(() => {
         const saved = localStorage.getItem("tropicsip_admins");
         return saved ? JSON.parse(saved) : initialAdmins;
     });
@@ -147,8 +148,23 @@ export function AuthProvider({ children }) {
         setCurrentUser(newUser);
         localStorage.setItem("tropicsip_auth_user", JSON.stringify(newUser));
 
-        // Sync with customers data
+        // Sync with customers data & json-server (best-effort)
         registerOrUpdateCustomer(newUser);
+        createCustomer({
+            id: newUser.id,
+            name: newUser.name,
+            username: newUser.username,
+            email: newUser.email,
+            phone: "",
+            company: "Wholesale Partner",
+            address: "",
+            addresses: [],
+            city: "",
+            state: "",
+            pincode: "",
+            joinDate: new Date().toLocaleDateString(),
+            role: "user",
+        }).catch(() => {});
 
         setCurrentView("home");
 

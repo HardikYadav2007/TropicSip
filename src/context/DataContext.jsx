@@ -31,32 +31,67 @@ export function DataProvider({ children }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    // Load all 4 collections together on mount (or on retry)
+    const fetchAllCollections = useCallback(async () => {
+        const [prodData, orderData, custData, farmerData] = await Promise.all([
+            fetchProducts(),
+            fetchOrders(),
+            fetchCustomers(),
+            fetchFarmerApps(),
+        ]);
+
+        return {
+            products: prodData.map(attachProductImage),
+            orders: [...orderData].reverse(),
+            customers: custData,
+            farmerApps: [...farmerData].reverse(),
+        };
+    }, []);
+
+    // Load all 4 collections on manual retry / refresh
     const refreshData = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
-            const [prodData, orderData, custData, farmerData] = await Promise.all([
-                fetchProducts(),
-                fetchOrders(),
-                fetchCustomers(),
-                fetchFarmerApps(),
-            ]);
-
-            setProducts(prodData.map(attachProductImage));
-            setOrders([...orderData].reverse());
-            setCustomers(custData);
-            setFarmerApps([...farmerData].reverse());
+            const data = await fetchAllCollections();
+            setProducts(data.products);
+            setOrders(data.orders);
+            setCustomers(data.customers);
+            setFarmerApps(data.farmerApps);
         } catch (err) {
             setError(err.message || "Failed to load data. Make sure json-server is running on port 3001.");
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [fetchAllCollections]);
 
     useEffect(() => {
-        refreshData();
-    }, [refreshData]);
+        let cancelled = false;
+
+        async function loadInitialData() {
+            try {
+                const data = await fetchAllCollections();
+                if (!cancelled) {
+                    setProducts(data.products);
+                    setOrders(data.orders);
+                    setCustomers(data.customers);
+                    setFarmerApps(data.farmerApps);
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setError(err.message || "Failed to load data. Make sure json-server is running on port 3001.");
+                }
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        }
+
+        loadInitialData();
+        return () => {
+            cancelled = true;
+        };
+    }, [fetchAllCollections]);
 
     // --- Product CRUD (Admin DashboardView) ---
     const addProduct = async (newProduct) => {
