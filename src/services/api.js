@@ -1,6 +1,83 @@
-const BASE_URL = "http://localhost:3001";
+import seedDb from "../../db.json";
+
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
+
+const isHostedWithoutApi =
+    !import.meta.env.VITE_API_URL &&
+    typeof window !== "undefined" &&
+    !["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+const STORAGE_PREFIX = "tropicsip_hosted_";
+
+function readCollection(name) {
+    const key = `${STORAGE_PREFIX}${name}`;
+    try {
+        const saved = localStorage.getItem(key);
+        if (saved) {
+            return JSON.parse(saved);
+        }
+    } catch {
+        // Fall through to seed data
+    }
+    const seeded = seedDb[name] || [];
+    try {
+        localStorage.setItem(key, JSON.stringify(seeded));
+    } catch {
+        // Ignore storage quota errors
+    }
+    return seeded;
+}
+
+function writeCollection(name, list) {
+    try {
+        localStorage.setItem(`${STORAGE_PREFIX}${name}`, JSON.stringify(list));
+    } catch {
+        // Ignore storage quota errors
+    }
+}
+
+async function hostedRequest(endpoint, options = {}) {
+    const [, resource, id] = endpoint.split("/");
+    const method = (options.method || "GET").toUpperCase();
+    const list = [...readCollection(resource)];
+    const body = options.body ? JSON.parse(options.body) : null;
+
+    if (method === "GET") {
+        return list;
+    }
+
+    if (method === "POST") {
+        const created = { ...body, id: body?.id || `${resource}_${Date.now()}` };
+        list.push(created);
+        writeCollection(resource, list);
+        return created;
+    }
+
+    if (method === "PATCH") {
+        const index = list.findIndex((item) => item.id === id);
+        if (index === -1) {
+            throw new Error(`Item ${id} not found in ${resource}`);
+        }
+        const updated = { ...list[index], ...body };
+        list[index] = updated;
+        writeCollection(resource, list);
+        return updated;
+    }
+
+    if (method === "DELETE") {
+        const filtered = list.filter((item) => item.id !== id);
+        writeCollection(resource, filtered);
+        return null;
+    }
+
+    return null;
+}
 
 async function request(endpoint, options = {}) {
+    if (isHostedWithoutApi) {
+        return hostedRequest(endpoint, options);
+    }
+
     const response = await fetch(`${BASE_URL}${endpoint}`, {
         headers: {
             "Content-Type": "application/json",
