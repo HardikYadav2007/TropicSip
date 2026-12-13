@@ -134,6 +134,7 @@ export function AuthProvider({ children }) {
             return { success: false, error: "Username or email is already registered." };
         }
 
+        
         const newUser = {
             id: `usr_${Date.now()}`,
             name: name.trim() || cleanUsername,

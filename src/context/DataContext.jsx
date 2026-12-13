@@ -164,6 +164,7 @@ export function DataProvider({ children }) {
         const created = await createCustomer({
             ...customerData,
             id: customerData.id || `cust_${Date.now()}`,
+            joinDate: customerData.joinDate || new Date().toLocaleDateString('en-GB'),
         });
         setCustomers((prev) => [created, ...prev]);
         return created;

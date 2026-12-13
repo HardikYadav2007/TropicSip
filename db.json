@@ -91,7 +91,7 @@
       "category": "Tropical",
       "pricePerCarton": 1300,
       "unitsPerCarton": 24,
-      "stockCartons": 73,
+      "stockCartons": 71,
       "minOrderQty": 2,
       "description": "Velvety sweet cold-pressed pink guava with natural pectin, rich in dietary fiber and vitamin C.",
       "imageKey": "guava",
@@ -286,6 +286,40 @@
       ],
       "id": "fn47LuV6fgo",
       "paymentStatus": "Pending Net-30"
+    },
+    {
+      "orderId": "TS-9325",
+      "date": "12/13/2026, 10:51:27 PM",
+      "status": "Pending",
+      "address": "Vill-Rajpura",
+      "customerUsername": "Ashish",
+      "customerName": "Ashish Chanchalani",
+      "customerEmail": "chanchalani@gmail.com",
+      "customerPhone": "",
+      "totalAmount": 2600,
+      "totalCartons": 2,
+      "paymentMethod": "Wholesale Net-30 / Credit Terms",
+      "items": [
+        {
+          "id": "prod_7",
+          "name": "Pink Guava Nectar",
+          "flavor": "Ripe Tropical Pink Guava",
+          "category": "Tropical",
+          "pricePerCarton": 1300,
+          "unitsPerCarton": 24,
+          "stockCartons": 73,
+          "minOrderQty": 2,
+          "description": "Velvety sweet cold-pressed pink guava with natural pectin, rich in dietary fiber and vitamin C.",
+          "imageKey": "guava",
+          "isPopular": true,
+          "bgGradient": "linear-gradient(135deg, #FCE4EC, #F8BBD0)",
+          "image": "/src/assets/guava_juice.jpg",
+          "price": 1300,
+          "quantity": 2
+        }
+      ],
+      "id": "7kUKGBv5ggM",
+      "paymentStatus": "Pending Net-30"
     }
   ],
   "customers": [
@@ -333,6 +367,18 @@
         "Vill-Hensal"
       ],
       "id": "MngvnbHZIdo"
+    },
+    {
+      "username": "Ashish",
+      "name": "Ashish Chanchalani",
+      "email": "chanchalani@gmail.com",
+      "phone": "",
+      "address": "Vill-Rajpura",
+      "addresses": [
+        "Vill-Rajpura"
+      ],
+      "id": "Avn-7l_dsOw",
+      "joinDate": "13/12/2026"
     }
   ],
   "farmerApplications": [
