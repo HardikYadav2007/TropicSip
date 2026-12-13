@@ -3,10 +3,10 @@ import { useAuth } from "../../context/AuthContext";
 
 export const CartContext = createContext({
     cart: [],
-    addToCart: () => {},
-    updateQuantity: () => {},
-    clearCart: () => {},
-    setCart: () => {}
+    addToCart: () => { },
+    updateQuantity: () => { },
+    clearCart: () => { },
+    setCart: () => { }
 });
 
 export function CartProvider({ children }) {
@@ -40,18 +40,28 @@ export function CartProvider({ children }) {
     };
 
     const updateQuantity = (id, newQty) => {
-        if (isAdmin) return;
+    if (isAdmin) return;
 
-        if (newQty <= 0) {
-            setCart((prevCart) => prevCart.filter((product) => product.id !== id));
-        } else {
-            setCart((prevCart) =>
-                prevCart.map((product) =>
-                    product.id === id ? { ...product, quantity: newQty } : product
-                )
-            );
-        }
-    };
+    setCart((prevCart) =>
+        prevCart.reduce((acc, product) => {
+            if (product.id !== id) {
+                acc.push(product);
+                return acc;
+            }
+
+            const minQty = product.minOrderQty || 1;
+            const maxQty = product.stockCartons || Infinity;
+
+            // Remove if dropped below minOrderQty (or 0 from the Remove button)
+            if (newQty < minQty) {
+                return acc;
+            }
+
+            acc.push({ ...product, quantity: Math.min(newQty, maxQty) });
+            return acc;
+        }, [])
+    );
+};
 
     const clearCart = () => {
         setCart([]);

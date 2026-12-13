@@ -1,23 +1,27 @@
 ﻿import React, { useState, useEffect, useContext } from 'react';
 import './cart.css';
 import { useAuth } from '../../context/AuthContext';
+import { useData } from '../../context/DataContext';
 import { CartContext } from '../common/CartContext';
-import { addCustomerOrder, findCustomer } from '../../data/customers';
 
 const formatCurrency = (value) => `₹${Number(value || 0).toLocaleString()}`;
 
 export default function Cart({ closeCart, openModal }) {
-    const { cart, updateQuantity, clearCart, setCart } = useContext(CartContext);
+    const { cart, updateQuantity, clearCart } = useContext(CartContext);
     const { currentUser } = useAuth();
+    const { customers, placeOrder, saveCustomerProfile } = useData();
+
     const [view, setView] = useState('cart');
     const [savedAddresses, setSavedAddresses] = useState([]);
     const [selectedAddress, setSelectedAddress] = useState('');
     const [newAddress, setNewAddress] = useState('');
     const [placedOrderInfo, setPlacedOrderInfo] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [orderError, setOrderError] = useState('');
 
-    const totalCartons = cart.reduce((sum, item) => sum + Number(item.qty || item.quantity || 1), 0);
+    const totalCartons = cart.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
     const totalAmount = cart.reduce((sum, item) => {
-        const qty = Number(item.qty || item.quantity || 1);
+        const qty = Number(item.quantity || 1);
         const price = Number(item.pricePerCarton || item.price || 1200);
         return sum + (price * qty);
     }, 0);
@@ -29,98 +33,108 @@ export default function Cart({ closeCart, openModal }) {
         };
     }, []);
 
-    // Load the logged-in user's saved addresses
+    // Load the logged-in user's saved addresses from DataContext
     useEffect(() => {
-        if (currentUser) {
-            // Read from your friend's new v2 database, fallback to the old one
-            const customers = JSON.parse(localStorage.getItem('tropicsip_customers_v2')) || JSON.parse(localStorage.getItem('customers')) || [];
-            const activeCustomer = customers.find(c => c.username === currentUser.username);
-            
-            if (activeCustomer && activeCustomer.addresses && activeCustomer.addresses.length > 0) {
-                setSavedAddresses(activeCustomer.addresses);
-            } else if (activeCustomer && activeCustomer.address) {
-                setSavedAddresses([activeCustomer.address]);
-            } else {
-                setSavedAddresses([]); // CRITICAL: Empties the list if the user has no saved addresses
-            }
+        if (!currentUser) {
+            setSavedAddresses([]);
+            setSelectedAddress('');
+            return;
+        }
+
+        const activeCustomer = customers.find(
+            (c) =>
+                c.username?.toLowerCase() === currentUser.username?.toLowerCase() ||
+                c.email?.toLowerCase() === currentUser.email?.toLowerCase()
+        );
+
+        if (activeCustomer?.addresses?.length > 0) {
+            setSavedAddresses(activeCustomer.addresses);
+        } else if (activeCustomer?.address) {
+            setSavedAddresses([activeCustomer.address]);
         } else {
             setSavedAddresses([]);
         }
-    }, [currentUser]);
+    }, [currentUser, customers]);
 
     const handleProceedToCheckout = () => {
         if (!currentUser) {
             if (openModal) {
                 openModal();
             } else {
-                alert('Please log in or create an account to place wholesale orders.');
+                setOrderError('Please log in or create an account to place wholesale orders.');
             }
             return;
         }
 
+        setOrderError('');
         setView('address');
     };
 
-    const handlePlaceOrder = () => {
-        const finalAddress = (newAddress.trim() || selectedAddress || '').trim();
+    const handlePlaceOrder = async () => {
+        const trimmedNewAddress = newAddress.trim();
+        const finalAddress = (trimmedNewAddress || selectedAddress || '').trim();
+
         if (!finalAddress) {
-            alert('Please select or enter a delivery address.');
+            setOrderError('Please select or enter a delivery address.');
             return;
         }
 
-        const sanitizedCart = cart.map((item) => ({
-            ...item,
-            qty: Number(item.qty || item.quantity || 1),
-            quantity: Number(item.qty || item.quantity || 1),
-            price: Number(item.price || item.pricePerCarton || 1200),
-            pricePerCarton: Number(item.pricePerCarton || item.price || 1200)
-        }));
+        setIsSubmitting(true);
+        setOrderError('');
 
-        const newOrder = {
-            orderId: `TS-${Math.floor(1000 + Math.random() * 9000)}`,
-            date: new Date().toLocaleString(),
-            status: 'Processing',
-            address: finalAddress,
-            customerUsername: currentUser?.username || 'Guest',
-            customerName: currentUser?.name || 'Wholesale Partner',
-            customerEmail: currentUser?.email || '',
-            customerPhone: currentUser?.phone || '',
-            totalAmount,
-            totalCartons,
-            paymentMethod: 'Wholesale Net-30 / Credit Terms',
-            items: sanitizedCart
-        };
+        try {
+            const sanitizedCart = cart.map((item) => ({
+                ...item,
+                quantity: Number(item.quantity || 1),
+                price: Number(item.price || item.pricePerCarton || 1200),
+                pricePerCarton: Number(item.pricePerCarton || item.price || 1200)
+            }));
 
-        if (currentUser) {
-            addCustomerOrder(currentUser.id || currentUser.email || currentUser.username, newOrder);
-        } else {
-            addCustomerOrder(null, newOrder);
-        }
+            const newOrder = {
+                orderId: `TS-${Math.floor(1000 + Math.random() * 9000)}`,
+                date: new Date().toLocaleString(),
+                status: 'Pending',
+                address: finalAddress,
+                customerUsername: currentUser?.username || 'Guest',
+                customerName: currentUser?.name || 'Wholesale Partner',
+                customerEmail: currentUser?.email || '',
+                customerPhone: currentUser?.phone || '',
+                totalAmount,
+                totalCartons,
+                paymentMethod: 'Wholesale Net-30 / Credit Terms',
+                items: sanitizedCart
+            };
 
-        // Save new address to the customer's profile
-        if (newAddress && currentUser) {
-            const customers = JSON.parse(localStorage.getItem('tropicsip_customers_v2')) || JSON.parse(localStorage.getItem('customers')) || [];
-            const customerIndex = customers.findIndex(c => c.username === currentUser.username);
-            
-            if (customerIndex !== -1) {
-                if (!customers[customerIndex].addresses) {
-                    customers[customerIndex].addresses = [];
-                }
-                customers[customerIndex].addresses.push(newAddress);
-                customers[customerIndex].address = newAddress; // Keep legacy address string updated
-                
-                // Save to BOTH keys to satisfy your friend's new logic
-                localStorage.setItem('tropicsip_customers_v2', JSON.stringify(customers));
-                localStorage.setItem('customers', JSON.stringify(customers));
+            // 1. POST /orders + PATCH /products/:id (deducts stockCartons)
+            const createdOrder = await placeOrder(newOrder);
+
+            // 2. Save new address to customer profile in db.json
+            if (trimmedNewAddress && currentUser) {
+                const updatedAddresses = savedAddresses.includes(trimmedNewAddress)
+                    ? savedAddresses
+                    : [...savedAddresses, trimmedNewAddress];
+
+                await saveCustomerProfile({
+                    username: currentUser.username,
+                    name: currentUser.name,
+                    email: currentUser.email,
+                    phone: currentUser.phone || '',
+                    address: trimmedNewAddress,
+                    addresses: updatedAddresses
+                });
             }
-        }
 
-        if (typeof clearCart === 'function') {
-            clearCart();
-        }
+            if (typeof clearCart === 'function') {
+                clearCart();
+            }
 
-        setPlacedOrderInfo(newOrder);
-        setView('success');
+            setPlacedOrderInfo(createdOrder || newOrder);
+            setView('success');
+        } catch (err) {
+            setOrderError(err.message || 'Failed to place order. Make sure the server is running.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -145,11 +159,22 @@ export default function Cart({ closeCart, openModal }) {
                             <>
                                 <div className='cart-items'>
                                     {cart.map((item, index) => {
-                                        const itemQty = Number(item.qty || item.quantity || 1);
+                                        const itemQty = Number(item.quantity || 1);
+                                        const minQty = Number(item.minOrderQty || 1);
+                                        const maxQty = Number(item.stockCartons || Infinity);
                                         const price = Number(item.pricePerCarton || item.price || 1200);
 
                                         return (
                                             <div key={item.id || `${item.name}-${index}`} className='cart-item'>
+                                                <button
+                                                        className='remove-item-btn'
+                                                        type='button'
+                                                        onClick={() => updateQuantity(item.id, 0)}
+                                                        aria-label={`Remove ${item.name}`}
+                                                        title='Remove from cart'
+                                                    >
+                                                        ✕
+                                                    </button>
                                                 <div className='cart-item-info'>
                                                     {item.image ? (
                                                         <img src={item.image} alt={item.name} className='cart-item-img' />
@@ -159,7 +184,7 @@ export default function Cart({ closeCart, openModal }) {
                                                     <div>
                                                         <p className='cart-item-name'>{item.name}</p>
                                                         <span className='cart-item-price'>
-                                                            {formatCurrency(price)} / carton
+                                                            {formatCurrency(price)} / carton (Min: {minQty})
                                                         </span>
                                                     </div>
                                                 </div>
@@ -169,6 +194,7 @@ export default function Cart({ closeCart, openModal }) {
                                                         className='decrement'
                                                         type='button'
                                                         onClick={() => updateQuantity(item.id, itemQty - 1)}
+                                                        title={itemQty <= minQty ? 'Remove from cart' : 'Decrease quantity'}
                                                     >
                                                         −
                                                     </button>
@@ -176,10 +202,13 @@ export default function Cart({ closeCart, openModal }) {
                                                     <button
                                                         className='increment'
                                                         type='button'
+                                                        disabled={itemQty >= maxQty}
                                                         onClick={() => updateQuantity(item.id, itemQty + 1)}
+                                                        title={itemQty >= maxQty ? 'Max stock reached' : 'Increase quantity'}
                                                     >
                                                         +
                                                     </button>
+                                                    
                                                 </div>
                                             </div>
                                         );
@@ -227,6 +256,12 @@ export default function Cart({ closeCart, openModal }) {
                             </div>
                         )}
 
+                        {orderError && (
+                            <div className='order-error-banner' role='alert'>
+                                {orderError}
+                            </div>
+                        )}
+
                         {savedAddresses.length > 0 && (
                             <div className='saved-addresses'>
                                 <h4>Saved Delivery Addresses</h4>
@@ -240,6 +275,7 @@ export default function Cart({ closeCart, openModal }) {
                                             onChange={(event) => {
                                                 setSelectedAddress(event.target.value);
                                                 setNewAddress('');
+                                                setOrderError('');
                                             }}
                                             className='address-radio'
                                         />
@@ -255,17 +291,31 @@ export default function Cart({ closeCart, openModal }) {
                                 id='new-address'
                                 className='address-textarea'
                                 value={newAddress}
-                                onChange={(event) => setNewAddress(event.target.value)}
+                                onChange={(event) => {
+                                    setNewAddress(event.target.value);
+                                    setOrderError('');
+                                }}
                                 placeholder='Enter a delivery address for this order'
+                                disabled={isSubmitting}
                             />
                         </div>
 
                         <div className='address-actions'>
-                            <button className='back-btn' type='button' onClick={() => setView('cart')}>
+                            <button
+                                className='back-btn'
+                                type='button'
+                                onClick={() => setView('cart')}
+                                disabled={isSubmitting}
+                            >
                                 Back
                             </button>
-                            <button className='place-order-btn' type='button' onClick={handlePlaceOrder}>
-                                Place Order
+                            <button
+                                className='place-order-btn'
+                                type='button'
+                                onClick={handlePlaceOrder}
+                                disabled={isSubmitting}
+                            >
+                                {isSubmitting ? 'Placing Order...' : 'Place Order'}
                             </button>
                         </div>
                     </div>
