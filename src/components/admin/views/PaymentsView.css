@@ -55,7 +55,7 @@
 /* Summary Cards */
 .payments-summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
     gap: 16px;
 }
 
@@ -195,6 +195,7 @@
     font-family: var(--font-family);
     font-size: 0.88rem;
     font-weight: 500;
+    max-width: 100%;
     cursor: pointer;
     outline: none;
 }
@@ -364,6 +365,11 @@
 }
 
 @media (max-width: 768px) {
+    .payments-filters-card {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
     .payments-filter-controls {
         width: 100%;
         justify-content: stretch;
@@ -372,6 +378,21 @@
     .payments-search-box,
     .method-select {
         flex: 1;
-        min-width: 160px;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .payments-filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .payments-search-box,
+    .method-select,
+    .reset-filter-btn {
+        width: 100%;
+        justify-content: center;
     }
 }
