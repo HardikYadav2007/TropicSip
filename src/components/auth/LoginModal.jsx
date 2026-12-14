@@ -14,7 +14,7 @@ export default function Login({ closeModal }) {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
 
-    // Signup Form State
+    // Signup Form State & Per-Field Errors
     const [signupData, setSignupData] = useState({
         name: "",
         username: "",
@@ -22,6 +22,7 @@ export default function Login({ closeModal }) {
         password: "",
         confirmPassword: ""
     });
+    const [fieldErrors, setFieldErrors] = useState({});
 
     const handleLoginSubmit = (e) => {
         if (e) e.preventDefault();
@@ -49,32 +50,64 @@ export default function Login({ closeModal }) {
         setPassword(demoPass);
     };
 
+    // Updates signup input and clears that field's error as the user types
+    const handleSignupChange = (field, value) => {
+        setSignupData((prev) => ({ ...prev, [field]: value }));
+        if (fieldErrors[field]) {
+            setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+        }
+    };
+
+    // Validates all 5 signup fields and populates fieldErrors
+    const validateSignup = () => {
+        const errs = {};
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!signupData.name.trim()) {
+            errs.name = "Full name is required.";
+        }
+        if (signupData.username.trim().length < 3 || /\s/.test(signupData.username)) {
+            errs.username = "Username must be at least 3 characters with no spaces.";
+        }
+        if (!emailRegex.test(signupData.email.trim())) {
+            errs.email = "Enter a valid email address.";
+        }
+        if (signupData.password.trim().length < 6) {
+            errs.password = "Password must be at least 6 characters.";
+        }
+        if (signupData.password !== signupData.confirmPassword) {
+            errs.confirmPassword = "Passwords do not match.";
+        }
+
+        setFieldErrors(errs);
+        return Object.keys(errs).length === 0;
+    };
+
     const handleSignupSubmit = (e) => {
         if (e) e.preventDefault();
         setError("");
 
-        if (!signupData.username.trim() || !signupData.email.trim() || !signupData.password.trim()) {
-            setError("Please fill in all required fields.");
-            return;
-        }
-
-        if (signupData.password !== signupData.confirmPassword) {
-            setError("Passwords do not match.");
-            return;
-        }
+        if (!validateSignup()) return;
 
         const res = signupUser({
-            name: signupData.name,
-            username: signupData.username,
-            email: signupData.email,
-            password: signupData.password
+            name: signupData.name.trim(),
+            username: signupData.username.trim(),
+            email: signupData.email.trim(),
+            password: signupData.password.trim()
         });
 
         if (res.success) {
             if (closeModal) closeModal();
         } else {
+            // Catches duplicate username/email errors from AuthContext
             setError(res.error || "Failed to create account.");
         }
+    };
+
+    const switchView = (targetView) => {
+        setView(targetView);
+        setError("");
+        setFieldErrors({});
     };
 
     return (
@@ -151,7 +184,7 @@ export default function Login({ closeModal }) {
                             </div>
 
                             <div className="login-switch-link">
-                                <h5>New to TropicSip? <span onClick={() => { setView("Signup"); setError(""); }}>Create Account</span></h5>
+                                <h5>New to TropicSip? <span onClick={() => switchView("Signup")}>Create Account</span></h5>
                             </div>
                         </div>
                     </>
@@ -169,57 +202,72 @@ export default function Login({ closeModal }) {
                                 </div>
                             )}
 
-                            <form onSubmit={handleSignupSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+                            <form onSubmit={handleSignupSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
                                 <div className="login-field">
                                     <p>Full Name</p>
                                     <input
                                         type="text"
                                         placeholder="Enter your name"
                                         value={signupData.name}
-                                        onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
+                                        onChange={(e) => handleSignupChange("name", e.target.value)}
+                                        className={fieldErrors.name ? "input-error" : ""}
                                     />
+                                    {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
                                 </div>
+
                                 <div className="login-field">
                                     <p>Username</p>
                                     <input
                                         type="text"
                                         placeholder="Choose a username"
                                         value={signupData.username}
-                                        onChange={(e) => setSignupData({ ...signupData, username: e.target.value })}
+                                        onChange={(e) => handleSignupChange("username", e.target.value)}
+                                        className={fieldErrors.username ? "input-error" : ""}
                                     />
+                                    {fieldErrors.username && <span className="field-error">{fieldErrors.username}</span>}
                                 </div>
+
                                 <div className="login-field">
                                     <p>Email</p>
                                     <input
                                         type="email"
                                         placeholder="Enter your email"
                                         value={signupData.email}
-                                        onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
+                                        onChange={(e) => handleSignupChange("email", e.target.value)}
+                                        className={fieldErrors.email ? "input-error" : ""}
                                     />
+                                    {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
                                 </div>
+
                                 <div className="login-field">
                                     <p>Password</p>
                                     <input
                                         type="password"
                                         placeholder="Enter your Password"
                                         value={signupData.password}
-                                        onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
+                                        onChange={(e) => handleSignupChange("password", e.target.value)}
+                                        className={fieldErrors.password ? "input-error" : ""}
                                     />
+                                    {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
                                 </div>
+
                                 <div className="login-field">
                                     <p>Confirm Password</p>
                                     <input
                                         type="password"
                                         placeholder="Confirm your Password"
                                         value={signupData.confirmPassword}
-                                        onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
+                                        onChange={(e) => handleSignupChange("confirmPassword", e.target.value)}
+                                        className={fieldErrors.confirmPassword ? "input-error" : ""}
                                     />
+                                    {fieldErrors.confirmPassword && <span className="field-error">{fieldErrors.confirmPassword}</span>}
                                 </div>
+
                                 <button type="submit" className="login-submit-btn">CREATE ACCOUNT</button>
                             </form>
 
                             <div className="login-switch-link">
-                                <h5>Already have an account? <span onClick={() => { setView("Login"); setError(""); }}>Login</span></h5>
+                                <h5>Already have an account? <span onClick={() => switchView("Login")}>Login</span></h5>
                             </div>
                         </div>
                     </>

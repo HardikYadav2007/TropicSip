@@ -379,6 +379,21 @@
       ],
       "id": "Avn-7l_dsOw",
       "joinDate": "13/12/2026"
+    },
+    {
+      "id": "_9-UUH_au6c",
+      "name": "Raju",
+      "username": "Raju",
+      "email": "raju@gmail.com",
+      "phone": "",
+      "company": "Wholesale Partner",
+      "address": "",
+      "addresses": [],
+      "city": "",
+      "state": "",
+      "pincode": "",
+      "joinDate": "12/14/2026",
+      "role": "user"
     }
   ],
   "farmerApplications": [
